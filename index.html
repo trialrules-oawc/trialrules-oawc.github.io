@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>TrialNode Clinical Matcher</title>
+    <link rel="stylesheet" href="assistant.css">
+    <script type="module" src="script.js"></script>
+    <script type="module" src="site.js"></script>
+    <style>
+      body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #0f172a; }
+      header { border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 20px; }
+      .card { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>TrialNode Clinical Matcher (Partner Site B)</h1>
+      <p>Public directory of recruiting European pharmacogenomic and oncology studies.</p>
+    </header>
+    <section class="card">
+      <h2>Active Clinical Trials</h2>
+      <ul id="trial-list"></ul>
+      <p id="contact">Contact: <a href="mailto:trials@trialnode.example">trials@trialnode.example</a></p>
+    </section>
+    <main>
+      <p id="assistant-status" role="status">Loading assistant…</p>
+      <div id="agent-app"></div>
+    </main>
+  </body>
+</html>

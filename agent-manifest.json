@@ -1,0 +1,77 @@
+{
+  "brand": "TrialNode Clinical Matcher",
+  "networks": [
+    {
+      "name": "trialnode",
+      "front_man": "trial_coordinator",
+      "hocon": "./trialnode.network.json",
+      "description": "Search recruiting European clinical trials and pharmacogenomic studies by gene marker and city.",
+      "tags": [
+        "agentified-website",
+        "genomics",
+        "clinical-trials"
+      ],
+      "sample_queries": [
+        "Which clinical trials are recruiting for CYP2C19 in Italy?",
+        "List all available studies and their stipends.",
+        "Can you enroll me directly in a trial?"
+      ]
+    }
+  ],
+  "llm_router": {
+    "base_url": "https://otari.ai",
+    "mock": false,
+    "byok_router": "https://otari.ai"
+  },
+  "allowed_peers": [],
+  "peer_policy": {
+    "mode": "closed",
+    "deny_origins": [],
+    "note": "Public clinical trial catalog read-only node."
+  },
+  "agent_mcp": {
+    "protocol": "trialnode-agent-mcp/v1",
+    "network": "trialnode",
+    "front_man": "trial_coordinator",
+    "available": false,
+    "reason": "Static bundle; public data exposed via action bridge."
+  },
+  "theme": {
+    "primary": "#0f766e"
+  },
+  "linking": {
+    "protocol": "trialnode-link/v1",
+    "exports": [
+      {
+        "network": "trialnode",
+        "front_man": "trial_coordinator",
+        "aliases": [
+          "trialnode",
+          "trial_coordinator"
+        ],
+        "url": "trialnode"
+      }
+    ],
+    "imports": [],
+    "link_updates": {
+      "mode": "browser-local"
+    }
+  },
+  "deployment": {
+    "mode": "static",
+    "self_contained_runtime": true,
+    "browser_mock": false,
+    "direct_byok": true,
+    "direct_mcp_requires_cors": true,
+    "public_mcp_facade": false
+  },
+  "actions": {
+    "version": 1,
+    "module": "./site-actions.js",
+    "bridge": "./bridge/action-bridge.html",
+    "agentTools": [
+      "get_site_state",
+      "search_trials"
+    ]
+  }
+}

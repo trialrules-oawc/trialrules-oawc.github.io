@@ -1,0 +1,7 @@
+{
+  "protocol": "trialnode-agent-mcp/v1",
+  "network": "trialnode",
+  "front_man": "trial_coordinator",
+  "available": false,
+  "reason": "Static bundle; public data exposed via action bridge."
+}
