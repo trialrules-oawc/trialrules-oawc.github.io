@@ -16,19 +16,21 @@
       .search-bar input { padding: 6px 10px; border: 1px solid #5eead4; border-radius: 6px; font-size: 14px; }
       .search-bar button { background: #0f766e; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
       #trial-list li { margin-bottom: 8px; }
+      .note { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
     </style>
   </head>
   <body>
     <header>
-      <span class="badge">Partner Open Agentic Node · Live ClinicalTrials.gov v2 API</span>
-      <h1>TrialNode Clinical Matcher (Partner Site B)</h1>
-      <p>Receives only anonymized gene symbols and region filters from approved caller sites—never patient names or private tokens.</p>
+      <span class="badge">Partner site · live ClinicalTrials.gov search</span>
+      <h1>TrialNode: recruiting clinical trials by gene</h1>
+      <p>Search live recruiting studies on ClinicalTrials.gov by gene and country. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">BioPassport</a>, ask this site's assistant for matching trials after their visitor approves. TrialNode receives only a gene and a country: never a name, a token or an AI key.</p>
+      <div class="note">Open to every agentic site: this site's two read-only search actions accept calls from any origin, so any builder can add trial matching to their own site. TrialNode does not enroll anyone; each study's ClinicalTrials.gov page lists its study team.</div>
     </header>
     <section class="panel">
       <h2>Live Recruiting Studies (<span id="source-label">Loading…</span>)</h2>
       <form id="manual-search-form" class="search-bar">
         <input id="gene-query" type="text" value="CYP2C19" placeholder="Gene (e.g., BRCA1, CYP2C19)" required>
-        <input id="loc-query" type="text" value="Italy" placeholder="Country / Region (e.g., Italy, Europe)">
+        <input id="loc-query" type="text" value="" placeholder="Country, such as Netherlands (blank = worldwide)">
         <button type="submit">Search ClinicalTrials.gov</button>
       </form>
       <ul id="trial-list"></ul>
