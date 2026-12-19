@@ -35,12 +35,16 @@ function safeLink(value) {
 }
 
 function inline(el, text) {
-  const re = /(`[^`\n]+`|\*\*[^*\n]+\*\*|\*[^*\n]+\*|\[([^\]\n]+)\]\(([^\s)]+)\))/g;
+  // A backslash escape shows its character as typed. An asterisk before a digit or a
+  // space never opens emphasis, so star alleles such as *2/*17 show as written.
+  const re = /(\\[\\`*_\[\]()#|-]|`[^`\n]+`|\*\*[^*\n]+\*\*|\*(?![\s\d*])[^*\n]*?[^\s*\\]\*(?!\d)|\[([^\]\n]+)\]\(([^\s)]+)\))/g;
   let end = 0;
   for (const match of text.matchAll(re)) {
     el.append(document.createTextNode(text.slice(end, match.index)));
     const token = match[0];
-    if (match[2]) {
+    if (token.length === 2 && token.startsWith("\\")) {
+      el.append(document.createTextNode(token[1]));
+    } else if (match[2]) {
       const href = safeLink(match[3]);
       const a = node(href ? "a" : "span", match[2]);
       if (href) { a.href = href; a.target = "_blank"; a.rel = "noopener noreferrer"; }
