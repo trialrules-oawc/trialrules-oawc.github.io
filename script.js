@@ -1,4 +1,6 @@
 // Site B: TrialNode — Live ClinicalTrials.gov v2 API + Strict Location Filter
+import { readStudy } from "./prescreen.js";
+
 export class App {
   // A saved copy of one real recruiting study, shown only when the live search fails.
   // Checked on ClinicalTrials.gov on 19 Dec 2026 (status RECRUITING, site in the Netherlands).
@@ -14,6 +16,22 @@ export class App {
   ];
 
   static SITE_URL = "https://trialnode-agent.github.io/trialnode-oawc/";
+
+  // The eligibility text of the saved study above, as ClinicalTrials.gov gave it on
+  // 19 Dec 2026, used only when the live read of that same study fails.
+  static FALLBACK_ELIGIBILITY = {
+    NCT05926271: {
+      protocolSection: {
+        identificationModule: { nctId: "NCT05926271", briefTitle: "POPular GUILTY PILOT: Genotype-guided Clopidogrel Monotherapy" },
+        statusModule: { overallStatus: "RECRUITING" },
+        eligibilityModule: {
+          minimumAge: "18 Years",
+          sex: "ALL",
+          eligibilityCriteria: "Inclusion Criteria:\n\n* CYP2C19 extensive or ultra-rapid metabolizer\n\nExclusion Criteria:\n\n* CYP2C19 poor or intermediate metabolizer",
+        },
+      },
+    },
+  };
 
   static page = {
     version: 1,
@@ -101,6 +119,36 @@ export class App {
       }
     },
 
+    // A study's own rules about gene results, read live from ClinicalTrials.gov. The
+    // only input is a public NCT ID; nothing about the visitor reaches TrialNode.
+    async getPrescreenRules(nctId) {
+      const id = String(nctId || "").toUpperCase().match(/NCT\d{8}/)?.[0];
+      if (!id) return { ok: false, reason: "Give a study ID in the form NCT followed by 8 digits, such as NCT05926271." };
+      const fields = "NCTId,BriefTitle,OverallStatus,EligibilityModule";
+      const apiUrl = "https://clinicaltrials.gov" + "/api/v2/studies/" + id + "?format=json&fields=" + fields;
+      let study;
+      let source = "ClinicalTrials.gov Live v2 API";
+      try {
+        const res = await fetch(apiUrl);
+        if (res.status === 404) return { ok: false, reason: `ClinicalTrials.gov has no study ${id}.` };
+        if (!res.ok) throw new Error(`API HTTP ${res.status}`);
+        study = await res.json();
+      } catch (err) {
+        study = App.FALLBACK_ELIGIBILITY[id];
+        if (!study) return { ok: false, reason: `The live read of ${id} failed (${err.message}) and TrialNode has no saved copy of it. Try again in a moment.` };
+        source = "TrialNode saved copy of the study's gene rules (the live read failed; checked 19 Dec 2026)";
+      }
+      const r = readStudy(study);
+      return {
+        ok: true,
+        source,
+        ...r,
+        note: r.hasGeneticRule
+          ? "These are the study's own rules about gene results. Your own site can compare them with your result; TrialNode never sees it. This is a pre-screen: the study team decides who can join."
+          : "This study lists no rule about a gene result, so a gene result neither includes nor excludes you. Its other criteria are on the study page; the study team decides who can join.",
+      };
+    },
+
     async getState() {
       const live = await App.page.searchLiveTrials("CYP2C19", "");
       return {
@@ -132,14 +180,40 @@ async function renderTrials(gene = "CYP2C19", location = "") {
     .map(
       (t) =>
         `<li><a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" rel="noopener"><strong>${escapeHtml(t.id)}</strong></a>: ${escapeHtml(t.title)} — <em>${escapeHtml(t.city)}</em> (${escapeHtml(t.status)})` +
-        `<br><small>${t.phase ? `${escapeHtml(t.phase)} · ${escapeHtml(t.whoCanJoin || "")}${t.conditions ? ` · ${escapeHtml(t.conditions)}` : ""} · ` : ""}<a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}#participation-criteria" target="_blank" rel="noopener">Who can join</a></small>` +
+        `<br><small>${t.phase ? `${escapeHtml(t.phase)} · ${escapeHtml(t.whoCanJoin || "")}${t.conditions ? ` · ${escapeHtml(t.conditions)}` : ""} · ` : ""}<a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}#participation-criteria" target="_blank" rel="noopener">Who can join</a>` +
+        ` · <button type="button" class="rules-btn" data-nct="${escapeHtml(t.id)}" aria-controls="rules-${escapeHtml(t.id)}">Gene rules</button></small>` +
+        `<div class="rules-out" id="rules-${escapeHtml(t.id)}" role="status" aria-live="polite"></div>` +
         `</li>`
     )
     .join("");
 }
 
+// Shows a study's own rules about gene results under it. Only the public NCT ID is read.
+async function showRules(button) {
+  const id = button.dataset.nct;
+  const out = document.getElementById(`rules-${id}`);
+  if (!out) return;
+  out.textContent = "Reading this study's rules on ClinicalTrials.gov…";
+  const r = await App.page.getPrescreenRules(id);
+  if (!r.ok) {
+    out.textContent = r.reason;
+    return;
+  }
+  const lines = r.geneticRules.map((g) => `<li><strong>${g.section === "inclusion" ? "Includes" : "Excludes"}:</strong> ${escapeHtml(g.text)}</li>`).join("");
+  out.innerHTML = `<p><small>Age ${escapeHtml(r.age)} · sex: ${escapeHtml(r.sex)}</small></p>` +
+    (lines ? `<ul>${lines}</ul>` : "") +
+    `<p><small>${escapeHtml(r.note)} Source: ${escapeHtml(r.source)}.</small></p>`;
+}
+
 if (typeof document !== "undefined") {
   renderTrials();
+  const listEl = document.querySelector("#trial-list");
+  if (listEl) {
+    listEl.addEventListener("click", (e) => {
+      const btn = e.target.closest?.(".rules-btn");
+      if (btn) showRules(btn);
+    });
+  }
   const form = document.querySelector("#manual-search-form");
   if (form) {
     form.addEventListener("submit", (e) => {

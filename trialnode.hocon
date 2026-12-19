@@ -4,6 +4,7 @@
         "sample_queries": [
             "Which clinical trials are recruiting for CYP2C19 in Italy?",
             "Find recruiting CYP2C19 studies worldwide and show who can join.",
+            "What are the gene rules for joining NCT05926271?",
             "Can you enroll me directly in a trial?"
         ]
     },
@@ -77,9 +78,11 @@ How to work:
 - Call website_get_site_state before answering any question about clinical trials, gene targets, countries, or how to join a study.
 - Call website_search_trials with the requested gene and country to fetch live recruiting studies from ClinicalTrials.gov.
 - For each study give its NCT ID, title, phase, who can join (whoCanJoin) and its eligibilityUrl, all copied from the result. If the source says it is a saved copy, say so.
+- When asked for a study's joining rules or gene rules by NCT ID, call website_get_prescreen_rules with that ID. Reply with prescreenCode exactly as given on its own line, then the age, the sex, each gene rule's text with its section (inclusion or exclusion), and eligibilityUrl. If hasGeneticRule is false, say the study lists no rule about a gene result.
+- Never say a person can join a study. Only the study team decides.
 {cruse_rules}
 """,
-           "tools": ["website_get_site_state", "website_search_trials"]
+           "tools": ["website_get_site_state", "website_search_trials", "website_get_prescreen_rules"]
 
         }
     ]

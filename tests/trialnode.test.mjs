@@ -69,7 +69,7 @@ test("when the live search fails, the saved study is shown only for its own sear
   assert.equal((await App.page.searchLiveTrials("BRCA1", "Germany")).trials.length, 0);
 });
 
-test("a calling site's agent gets both read actions through the bridge", async () => {
+test("a calling site's agent gets all three read actions through the bridge", async () => {
   const registry = new ActionRegistry();
   const partner = { base: "https://trijalgoel216-ai.github.io", network: "trialnode" };
   registerActions({ register: (def) => registry.register(partner, def) });
@@ -80,4 +80,73 @@ test("a calling site's agent gets both read actions through the bridge", async (
   const names = [...table.toolByName.keys()];
   assert.ok(names.includes("website_search_trials"), names.join(", "));
   assert.ok(names.includes("website_get_site_state"), names.join(", "));
+  assert.ok(names.includes("website_get_prescreen_rules"), names.join(", "));
+});
+
+// The real eligibility text of NCT05926271, as ClinicalTrials.gov gave it on 19 Dec 2026 (shortened).
+const POPULAR = {
+  protocolSection: {
+    identificationModule: { nctId: "NCT05926271", briefTitle: "POPular GUILTY PILOT: Genotype-guided Clopidogrel Monotherapy" },
+    statusModule: { overallStatus: "RECRUITING" },
+    eligibilityModule: {
+      minimumAge: "18 Years", sex: "ALL", healthyVolunteers: true,
+      eligibilityCriteria: "Inclusion Criteria:\n\nPatients aged 18 years or older are eligible for inclusion if all of the following criteria are met:\n\n* Clinical diagnosis of NSTE-ACS (i.e. NSTEMI or unstable angina)\n* CYP2C19 extensive or ultra-rapid metabolizer\n\nExclusion Criteria:\n\nA potential subject who meets any of the following criteria will be excluded from participation in this study:\n\n* CYP2C19 poor or intermediate metabolizer\n* Known allergy or contraindication for aspirin or clopidogrel.\n* High-risk features for PCI including ≥3 treated vessels and total stent length \\\\>60 mm",
+    },
+  },
+};
+
+function oneStudy(study, status = 200) {
+  const calls = [];
+  globalThis.fetch = async (url) => { calls.push(String(url)); return { ok: status === 200, status, json: async () => study }; };
+  return calls;
+}
+
+test("gene rules: a study's own inclusion and exclusion lines, in CPIC's current words", async () => {
+  const calls = oneStudy(POPULAR);
+  const r = await App.page.getPrescreenRules("NCT05926271");
+  assert.equal(r.ok, true);
+  assert.match(calls[0], /\/api\/v2\/studies\/NCT05926271\?/);
+  assert.equal(r.age, "18 Years or older");
+  assert.equal(r.sex, "all");
+  const inc = r.geneticRules.find((g) => g.section === "inclusion");
+  const exc = r.geneticRules.find((g) => g.section === "exclusion");
+  assert.equal(inc.text, "CYP2C19 extensive or ultra-rapid metabolizer");
+  assert.deepEqual([...inc.phenotypes].sort(), ["normal", "rapid", "ultrarapid"]);
+  assert.deepEqual([...exc.phenotypes].sort(), ["intermediate", "poor"]);
+  assert.equal(r.prescreenCode, "NCT05926271 CYP2C19 in:ultrarapid,rapid,normal ex:intermediate,poor");
+  assert.equal(r.hasGeneticRule, true);
+});
+
+test("gene rules: a line about medicines that act on a gene is not a rule about a gene result", async () => {
+  oneStudy({ protocolSection: { identificationModule: { nctId: "NCT05078723" }, eligibilityModule: { minimumAge: "18 Years", maximumAge: "45 Years", eligibilityCriteria: "Inclusion Criteria:\n\n* Age range: Greater than 18 years and less than 45 years.\n\nExclusion Criteria:\n\n* certain medications that are CYP2C19 substrates or CYP2C19 inhibitors" } } });
+  const r = await App.page.getPrescreenRules("NCT05078723");
+  assert.equal(r.hasGeneticRule, false);
+  assert.equal(r.geneticRules.length, 0);
+  assert.equal(r.otherGeneMentions[0].genes[0], "CYP2C19");
+  assert.equal(r.age, "18 Years to 45 Years");
+  assert.match(r.note, /lists no rule about a gene result/);
+});
+
+test("gene rules: loss-of-function carriers and numbered lists are read", async () => {
+  oneStudy({ protocolSection: { identificationModule: { nctId: "NCT00000002" }, eligibilityModule: { sex: "FEMALE", eligibilityCriteria: "Key Inclusion Criteria:\n\n1. Carrier of at least one CYP2C19 loss-of-function allele (*2 or *3)\n\nKey Exclusion Criteria:\n\n1. SLCO1B1 decreased function genotype" } } });
+  const r = await App.page.getPrescreenRules("nct00000002");
+  assert.equal(r.sex, "women only");
+  assert.equal(r.prescreenCode, "NCT00000002 CYP2C19 in:intermediate,poor ; SLCO1B1 ex:decreased_function");
+  assert.deepEqual(r.geneticRules[0].alleles, ["*2", "*3"]);
+});
+
+test("gene rules: only a study ID is read, and a failed read uses the saved copy of that study only", async () => {
+  const calls = oneStudy(POPULAR);
+  const bad = await App.page.getPrescreenRules("CYP2C19 poor metabolizer, Elena");
+  assert.equal(bad.ok, false);
+  assert.equal(calls.length, 0);
+  globalThis.fetch = async () => { throw new Error("offline"); };
+  const saved = await App.page.getPrescreenRules("NCT05926271");
+  assert.equal(saved.ok, true);
+  assert.match(saved.source, /saved copy/);
+  assert.match(saved.prescreenCode, /ex:intermediate,poor/);
+  const other = await App.page.getPrescreenRules("NCT01234567");
+  assert.equal(other.ok, false);
+  oneStudy({}, 404);
+  assert.match((await App.page.getPrescreenRules("NCT09999999")).reason, /has no study NCT09999999/);
 });
