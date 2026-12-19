@@ -125,7 +125,7 @@ async function renderTrials(gene = "CYP2C19", location = "") {
     .map(
       (t) =>
         `<li><a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" rel="noopener"><strong>${escapeHtml(t.id)}</strong></a>: ${escapeHtml(t.title)} — <em>${escapeHtml(t.city)}</em> (${escapeHtml(t.status)})` +
-        (t.phase ? `<br><small>${escapeHtml(t.phase)} · ${escapeHtml(t.whoCanJoin || "")}${t.conditions ? ` · ${escapeHtml(t.conditions)}` : ""} · <a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}#participation-criteria" target="_blank" rel="noopener">Who can join</a></small>` : "") +
+        `<br><small>${t.phase ? `${escapeHtml(t.phase)} · ${escapeHtml(t.whoCanJoin || "")}${t.conditions ? ` · ${escapeHtml(t.conditions)}` : ""} · ` : ""}<a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}#participation-criteria" target="_blank" rel="noopener">Who can join</a></small>` +
         `</li>`
     )
     .join("");
