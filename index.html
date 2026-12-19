@@ -17,6 +17,7 @@
       .search-bar button { background: #0f766e; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
       #trial-list li { margin-bottom: 8px; }
       .note { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
+      :focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
     </style>
   </head>
   <body>
@@ -29,11 +30,11 @@
     <section class="panel">
       <h2>Live Recruiting Studies (<span id="source-label">Loading…</span>)</h2>
       <form id="manual-search-form" class="search-bar">
-        <input id="gene-query" type="text" value="CYP2C19" placeholder="Gene (e.g., BRCA1, CYP2C19)" required>
-        <input id="loc-query" type="text" value="" placeholder="Country, such as Netherlands (blank = worldwide)">
+        <input id="gene-query" type="text" aria-label="Gene" value="CYP2C19" placeholder="Gene (e.g., BRCA1, CYP2C19)" required>
+        <input id="loc-query" type="text" aria-label="Country (blank for worldwide)" value="" placeholder="Country, such as Netherlands (blank = worldwide)">
         <button type="submit">Search ClinicalTrials.gov</button>
       </form>
-      <ul id="trial-list"></ul>
+      <ul id="trial-list" aria-live="polite"></ul>
     </section>
     <main>
       <p id="assistant-status" role="status">Loading assistant…</p>
