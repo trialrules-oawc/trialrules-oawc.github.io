@@ -79,23 +79,30 @@ export class App {
           trials: studies,
           note:
             studies.length === 0
-              ? `0 recruiting studies found in ${cleanLoc} for ${cleanGene}. Try widening location to "Europe" or leaving location blank.`
-              : `Found ${studies.length} recruiting study(s) with active sites in ${cleanLoc}.`,
+              ? `0 recruiting studies found ${cleanLoc ? `in ${cleanLoc}` : "worldwide"} for ${cleanGene}.${cleanLoc ? " Try leaving the country blank to search worldwide." : ""}`
+              : `Found ${studies.length} recruiting ${studies.length === 1 ? "study" : "studies"} with active sites in ${cleanLoc || "any country"}.`,
           howToJoin: "Contact the study team listed on each study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
         };
       } catch (err) {
+        // The saved study is only shown for the search it actually matches, never for
+        // another gene or country.
+        const saved = App.FALLBACK_TRIALS.filter((t) =>
+          t.gene.toUpperCase() === cleanGene.toUpperCase()
+          && (!cleanLoc || t.city.toLowerCase().includes(cleanLoc.toLowerCase())));
         return {
           source: "TrialNode saved copy (the live ClinicalTrials.gov search failed)",
           error: err.message,
-          trials: App.FALLBACK_TRIALS,
-          note: "Live search failed, so this is one saved study, checked 19 Dec 2026. It may have changed since.",
+          trials: saved,
+          note: saved.length
+            ? "Live search failed, so this is one saved study, checked 19 Dec 2026. It may have changed since."
+            : "Live search failed and no saved study matches this search. Try again in a moment.",
           howToJoin: "Contact the study team listed on the study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
         };
       }
     },
 
     async getState() {
-      const live = await App.page.searchLiveTrials("CYP2C19", "Italy");
+      const live = await App.page.searchLiveTrials("CYP2C19", "");
       return {
         version: App.page.version,
         siteName: "TrialNode Live Clinical Matcher",
