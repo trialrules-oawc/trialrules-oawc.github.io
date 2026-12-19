@@ -19,9 +19,9 @@
     }
   ],
   "llm_router": {
-  "base_url": "https://api.otari.ai",
+  "base_url": "https://api.otari.ai/api/v1",
   "mock": false,
-  "byok_router": "https://api.otari.ai"
+  "byok_router": "https://api.otari.ai/api/v1"
 }
 ,
   "allowed_peers": [],
