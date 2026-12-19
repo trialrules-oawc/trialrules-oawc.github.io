@@ -20,10 +20,10 @@ class SiteActions {
         required: ["gene"],
         properties: {
           gene: { type: "string", description: "Gene or biomarker symbol (e.g., CYP2C19, BRCA1, APOE)." },
-          location: { type: "string", description: "Country or city filter (e.g., Italy, Europe)." },
+          location: { type: "string", maxLength: 40, description: "Country or city filter (e.g., Netherlands, Italy). Leave out for worldwide." },
         },
       },
-      execute: (args) => App.page.searchLiveTrials(args.gene, args.location || "Italy"),
+      execute: (args) => App.page.searchLiveTrials(args.gene, args.location || ""),
     });
   }
 }
