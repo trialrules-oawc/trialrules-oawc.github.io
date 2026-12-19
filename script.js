@@ -53,13 +53,20 @@ export class App {
             const locText = matchingLoc
               ? `${matchingLoc.city || ""}, ${matchingLoc.country || ""}`.replace(/^,\s*/, "")
               : cleanLoc || "International";
+            const elig = p.eligibilityModule || {};
+            const ages = [elig.minimumAge, elig.maximumAge].filter(Boolean).join(" to ");
             return {
               id,
               title,
               city: locText,
               gene: cleanGene,
               status: p.statusModule?.overallStatus || "RECRUITING",
+              phase: (p.designModule?.phases || []).join(", ").replace(/EARLY_/g, "Early ").replace(/PHASE/g, "Phase ").replace(/NA/g, "Not applicable") || "Not listed",
+              conditions: (p.conditionsModule?.conditions || []).slice(0, 3).join(", "),
+              whoCanJoin: [ages ? `Age ${ages}` : "", elig.sex && elig.sex !== "ALL" ? `${elig.sex.toLowerCase()} only` : "", elig.healthyVolunteers ? "healthy volunteers accepted" : ""].filter(Boolean).join("; ") || "See the study page",
+              sitesInPlace: cleanLoc ? locs.filter((l) => `${l.city || ""} ${l.country || ""}`.toLowerCase().includes(cleanLoc.toLowerCase())).length : locs.length,
               url: "https://clinicaltrials.gov" + "/study/" + id,
+              eligibilityUrl: "https://clinicaltrials.gov" + "/study/" + id + "#participation-criteria",
             };
           })
           .filter(Boolean)
@@ -117,7 +124,9 @@ async function renderTrials(gene = "CYP2C19", location = "") {
   list.innerHTML = state.trials
     .map(
       (t) =>
-        `<li><a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" rel="noopener"><strong>${escapeHtml(t.id)}</strong></a>: ${escapeHtml(t.title)} — <em>${escapeHtml(t.city)}</em> (${escapeHtml(t.status)})</li>`
+        `<li><a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" rel="noopener"><strong>${escapeHtml(t.id)}</strong></a>: ${escapeHtml(t.title)} — <em>${escapeHtml(t.city)}</em> (${escapeHtml(t.status)})` +
+        (t.phase ? `<br><small>${escapeHtml(t.phase)} · ${escapeHtml(t.whoCanJoin || "")}${t.conditions ? ` · ${escapeHtml(t.conditions)}` : ""} · <a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}#participation-criteria" target="_blank" rel="noopener">Who can join</a></small>` : "") +
+        `</li>`
     )
     .join("");
 }
