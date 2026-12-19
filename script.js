@@ -13,7 +13,7 @@ export class App {
     },
   ];
 
-  static SITE_URL = "https://trijalgoel216-ai.github.io/trialnode-oawc/";
+  static SITE_URL = "https://trialnode-agent.github.io/trialnode-oawc/";
 
   static page = {
     version: 1,
