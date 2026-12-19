@@ -19,10 +19,11 @@
     }
   ],
   "llm_router": {
-    "base_url": "https://otari.ai",
-    "mock": false,
-    "byok_router": "https://otari.ai"
-  },
+  "base_url": "https://otari.ai",
+  "mock": false,
+  "byok_router": "https://otari.ai"
+}
+,
   "allowed_peers": [],
   "peer_policy": {
     "mode": "closed",
