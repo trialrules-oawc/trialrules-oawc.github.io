@@ -3,7 +3,7 @@
 # - "live site": checks the published GitHub Pages site.
 # - "this change": on a pull request, checks the changed code served on this runner.
 # A model key is optional. To include the checker's one real model request, add a
-# low-limit key as the repository secret CONFORMANCE_OPENROUTER_API_KEY.
+# low-limit key as the repository secret CONFORMANCE_OTARI_API_KEY.
 name: Stage 1 check
 
 on:
@@ -34,7 +34,7 @@ jobs:
       - name: Check https://trijalgoel216-ai.github.io/trialnode-oawc/
         working-directory: checker
         env:
-          CONFORMANCE_OPENROUTER_API_KEY: ${{ secrets.CONFORMANCE_OPENROUTER_API_KEY }}
+          CONFORMANCE_OTARI_API_KEY: ${{ secrets.CONFORMANCE_OTARI_API_KEY }}
         run: node conformance/check_site.mjs https://trijalgoel216-ai.github.io/trialnode-oawc/ --chrome /usr/bin/google-chrome
       - name: Keep the page-check screenshots
         if: always()
@@ -59,8 +59,17 @@ jobs:
       - name: Get the official checker
         run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git checker
       - name: Serve this change on the runner
+        # Like GitHub Pages, send Access-Control-Allow-Origin: * so the CORS checks (M2, N2) match the live site.
         run: |
-          cd site && nohup python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          cat > /tmp/cors_server.py <<'PY'
+          import http.server, functools
+          class H(http.server.SimpleHTTPRequestHandler):
+              def end_headers(self):
+                  self.send_header("Access-Control-Allow-Origin", "*")
+                  super().end_headers()
+          http.server.ThreadingHTTPServer(("127.0.0.1", 8080), functools.partial(H, directory="site")).serve_forever()
+          PY
+          nohup python3 /tmp/cors_server.py >/dev/null 2>&1 &
           sleep 2
       - name: Check this change
         working-directory: checker
