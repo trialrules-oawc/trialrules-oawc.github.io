@@ -16,6 +16,9 @@
       .search-bar input { padding: 6px 10px; border: 1px solid #5eead4; border-radius: 6px; font-size: 14px; }
       .search-bar button { background: #0f766e; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
       #trial-list li { margin-bottom: 8px; }
+      .rules-btn { background: #fff; color: #0f766e; border: 1px solid #0f766e; border-radius: 6px; padding: 1px 8px; font-size: 13px; cursor: pointer; }
+      .rules-out ul { margin: 4px 0; padding-left: 20px; font-size: 14px; }
+      .rules-out p { margin: 2px 0; }
       .note { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
       :focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
     </style>
@@ -24,8 +27,8 @@
     <header>
       <span class="badge">Partner site · live ClinicalTrials.gov search</span>
       <h1>TrialNode: recruiting clinical trials by gene</h1>
-      <p>Search live recruiting studies on ClinicalTrials.gov by gene and country. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">BioPassport</a>, ask this site's assistant for matching trials after their visitor approves. TrialNode receives only a gene and a country: never a name, a token or an AI key.</p>
-      <div class="note">Open to every agentic site: this site's two read-only search actions accept calls from any origin, so any builder can add trial matching to their own site. TrialNode does not enroll anyone; each study's ClinicalTrials.gov page lists its study team.</div>
+      <p>Search live recruiting studies on ClinicalTrials.gov by gene and country. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">BioPassport</a>, ask this site's assistant for matching trials after their visitor approves. TrialNode receives only a gene and a country, or a study's public ID: never a name, a token, a gene result or an AI key.</p>
+      <div class="note">Open to every agentic site: this site's three read-only actions accept calls from any origin, so any builder can add trial matching to their own site. "Gene rules" reads a study's own rules about gene results; the visitor's own site compares them with their result, so the result never leaves their browser. TrialNode does not enroll anyone; each study's ClinicalTrials.gov page lists its study team.</div>
     </header>
     <section class="panel">
       <h2>Live Recruiting Studies (<span id="source-label">Loading…</span>)</h2>

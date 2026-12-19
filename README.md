@@ -11,7 +11,7 @@ TrialNode is an agentic website that searches **live recruiting clinical trials 
 - If the live search fails, it shows one saved study (NCT05926271, checked 19 Dec 2026) labelled as a saved copy.
 
 ## Open to any site
-`bridge/bridge-actions.js` shares two read-only actions with any origin (`callerOrigins: ["*"]`): `get_site_state` and `search_trials`. Any agentic site can call them after its own visitor consents.
+`bridge/bridge-actions.js` shares three read-only actions with any origin (`callerOrigins: ["*"]`): `get_site_state`, `search_trials` and `get_prescreen_rules` (a study's own rules about gene results, read live from ClinicalTrials.gov by NCT ID, with a `prescreenCode` the caller's site can check against its visitor's result in its own browser). Any agentic site can call them after its own visitor consents.
 
 ## Files
 - `agent-manifest.json`: the agent manifest (spec §3.3).
