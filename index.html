@@ -3,25 +3,35 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TrialNode Clinical Matcher</title>
+    <title>TrialNode — Live ClinicalTrials.gov Partner Network</title>
     <link rel="stylesheet" href="assistant.css">
     <script type="module" src="script.js"></script>
     <script type="module" src="site.js"></script>
     <style>
       body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #0f172a; }
       header { border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 20px; }
-      .card { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+      .badge { display: inline-block; background: #0f766e; color: #fff; font-size: 12px; padding: 2px 10px; border-radius: 999px; }
+      .panel { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 16px; margin-bottom: 20px; }
+      .search-bar { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }
+      .search-bar input { padding: 6px 10px; border: 1px solid #5eead4; border-radius: 6px; font-size: 14px; }
+      .search-bar button { background: #0f766e; color: #fff; border: none; padding: 6px 14px; border-radius: 6px; font-weight: 600; cursor: pointer; }
+      #trial-list li { margin-bottom: 8px; }
     </style>
   </head>
   <body>
     <header>
+      <span class="badge">Partner Open Agentic Node · Live ClinicalTrials.gov v2 API</span>
       <h1>TrialNode Clinical Matcher (Partner Site B)</h1>
-      <p>Public directory of recruiting European pharmacogenomic and oncology studies.</p>
+      <p>Receives only anonymized gene symbols and region filters from approved caller sites—never patient names or private tokens.</p>
     </header>
-    <section class="card">
-      <h2>Active Clinical Trials</h2>
+    <section class="panel">
+      <h2>Live Recruiting Studies (<span id="source-label">Loading…</span>)</h2>
+      <form id="manual-search-form" class="search-bar">
+        <input id="gene-query" type="text" value="CYP2C19" placeholder="Gene (e.g., BRCA1, CYP2C19)" required>
+        <input id="loc-query" type="text" value="Italy" placeholder="Country / Region (e.g., Italy, Europe)">
+        <button type="submit">Search ClinicalTrials.gov</button>
+      </form>
       <ul id="trial-list"></ul>
-      <p id="contact">Contact: <a href="mailto:trials@trialnode.example">trials@trialnode.example</a></p>
     </section>
     <main>
       <p id="assistant-status" role="status">Loading assistant…</p>
