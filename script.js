@@ -1,22 +1,27 @@
 // Site B: TrialNode — Live ClinicalTrials.gov v2 API + Strict Location Filter
 export class App {
+  // A saved copy of one real recruiting study, shown only when the live search fails.
+  // Checked on ClinicalTrials.gov on 19 Dec 2026 (status RECRUITING, site in the Netherlands).
   static FALLBACK_TRIALS = [
     {
-      id: "NCT04892121",
-      title: "CYP2C19 Genotype-Guided Antiplatelet Therapy Registry",
-      city: "Bologna, Italy",
+      id: "NCT05926271",
+      title: "POPular GUILTY PILOT: Genotype-guided Clopidogrel Monotherapy",
+      city: "Netherlands",
       gene: "CYP2C19",
-      status: "RECRUITING",
-      url: "https://clinicaltrials.gov" + "/study/NCT04892121",
+      status: "RECRUITING (saved copy, checked 19 Dec 2026)",
+      url: "https://clinicaltrials.gov" + "/study/NCT05926271",
     },
   ];
+
+  static SITE_URL = "https://trijalgoel216-ai.github.io/trialnode-oawc/";
 
   static page = {
     version: 1,
 
-    async searchLiveTrials(geneQuery = "CYP2C19", locationQuery = "Italy") {
-      const cleanGene = (geneQuery || "CYP2C19").trim();
-      const cleanLoc = (locationQuery || "").trim();
+    async searchLiveTrials(geneQuery = "CYP2C19", locationQuery = "") {
+      // Callers are untrusted: keep only a short gene symbol and a short place name.
+      const cleanGene = String(geneQuery || "CYP2C19").replace(/[^A-Za-z0-9*:\/ -]/g, "").trim().slice(0, 20) || "CYP2C19";
+      const cleanLoc = String(locationQuery || "").replace(/[^\p{L} .,'-]/gu, "").trim().slice(0, 40);
       const params = new URLSearchParams({
         "query.term": cleanGene,
         "filter.overallStatus": "RECRUITING",
@@ -69,14 +74,15 @@ export class App {
             studies.length === 0
               ? `0 recruiting studies found in ${cleanLoc} for ${cleanGene}. Try widening location to "Europe" or leaving location blank.`
               : `Found ${studies.length} recruiting study(s) with active sites in ${cleanLoc}.`,
-          contact: "trials@trialnode.example",
+          howToJoin: "Contact the study team listed on each study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
         };
       } catch (err) {
         return {
-          source: "TrialNode Offline Fallback",
+          source: "TrialNode saved copy (the live ClinicalTrials.gov search failed)",
           error: err.message,
           trials: App.FALLBACK_TRIALS,
-          contact: "trials@trialnode.example",
+          note: "Live search failed, so this is one saved study, checked 19 Dec 2026. It may have changed since.",
+          howToJoin: "Contact the study team listed on the study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
         };
       }
     },
@@ -86,14 +92,18 @@ export class App {
       return {
         version: App.page.version,
         siteName: "TrialNode Live Clinical Matcher",
-        siteUrl: "http://localhost:8081/",
+        siteUrl: App.SITE_URL,
         ...live,
       };
     },
   };
 }
 
-async function renderTrials(gene = "CYP2C19", location = "Italy") {
+function escapeHtml(text) {
+  return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
+}
+
+async function renderTrials(gene = "CYP2C19", location = "") {
   const list = document.querySelector("#trial-list");
   const sourceEl = document.querySelector("#source-label");
   if (!list) return;
@@ -101,13 +111,13 @@ async function renderTrials(gene = "CYP2C19", location = "Italy") {
   const state = await App.page.searchLiveTrials(gene, location);
   if (sourceEl) sourceEl.textContent = state.source;
   if (!state.trials.length) {
-    list.innerHTML = `<li><em>${state.note}</em></li>`;
+    list.innerHTML = `<li><em>${escapeHtml(state.note || "No studies found.")}</em></li>`;
     return;
   }
   list.innerHTML = state.trials
     .map(
       (t) =>
-        `<li id="${t.id}"><a href="${t.url}" target="_blank" rel="noopener"><strong>${t.id}</strong></a>: ${t.title} — <em>${t.city}</em> (${t.status})</li>`
+        `<li><a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" rel="noopener"><strong>${escapeHtml(t.id)}</strong></a>: ${escapeHtml(t.title)} — <em>${escapeHtml(t.city)}</em> (${escapeHtml(t.status)})</li>`
     )
     .join("");
 }
