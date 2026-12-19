@@ -46,6 +46,21 @@ export class OtariConnect {
   static TOKEN_URL = "https://api.otari.ai/api/v1/oauth/apps/token";
 
   /**
+   * The EU region's authorization API origin. otari.ai's sign-in lets the visitor pick
+   * the EU data region, and its reply then names this origin as `iss`; the code is then
+   * swapped at that region's token endpoint.
+   */
+  static EU_ISSUER = "https://eu.api.otari.ai";
+
+  /**
+   * The token endpoint for each authorization origin the reply may name.
+   */
+  static TOKEN_URLS = {
+    "https://api.otari.ai": "https://api.otari.ai/api/v1/oauth/apps/token",
+    "https://eu.api.otari.ai": "https://eu.api.otari.ai/api/v1/oauth/apps/token",
+  };
+
+  /**
    * otari.ai's OpenAI-compatible API, where a key from its US region is used.
    */
   static ROUTER = "https://api.otari.ai/api/v1";
@@ -84,7 +99,7 @@ export class OtariConnect {
   /**
    * The key's page on otari.ai, where the visitor sees what it spends or revokes it.
    */
-  static KEYS_PAGE_URL = "https://otari.ai/dashboard#/keys";
+  static KEYS_PAGE_URL = "https://otari.ai/dashboard/keys";
 
   /**
    * The session storage item that holds a sign-in this tab started.
@@ -221,13 +236,13 @@ export class OtariConnect {
     if (state !== pending.state) {
       return OtariConnect.failure("the reply did not match the sign-in this tab started");
     }
-    if (issuer !== OtariConnect.ISSUER) {
+    if (!Object.hasOwn(OtariConnect.TOKEN_URLS, issuer)) {
       return OtariConnect.failure("the reply did not come from otari.ai");
     }
     if (expired) return OtariConnect.failure("it took more than 30 minutes");
     let key = "";
     try {
-      key = await OtariConnect.exchange(code, pending);
+      key = await OtariConnect.exchange(code, pending, OtariConnect.TOKEN_URLS[issuer]);
     } catch (failure) {
       return OtariConnect.failure(failure.message);
     }
@@ -312,10 +327,11 @@ export class OtariConnect {
    *
    * :param code: The code otari.ai added to the address.
    * :param pending: The sign-in start() kept, with the verifier and the page's path.
+   * :param tokenUrl: The token endpoint of the region whose sign-in issued the code.
    * :return: The new API key.
    * :raises Error: When otari.ai cannot be reached, refuses the code or sends no key.
    */
-  static async exchange(code, pending) {
+  static async exchange(code, pending, tokenUrl = OtariConnect.TOKEN_URL) {
     const body = new URLSearchParams({
       grant_type: "authorization_code",
       client_id: location.origin,
@@ -325,7 +341,7 @@ export class OtariConnect {
     });
     let response = null;
     try {
-      response = await fetch(OtariConnect.TOKEN_URL, {
+      response = await fetch(tokenUrl, {
         method: "POST",
         headers: { "Content-Type": "application/x-www-form-urlencoded" },
         body,
