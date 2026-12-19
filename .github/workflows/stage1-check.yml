@@ -1,0 +1,67 @@
+# Runs the Open Agentic Web Challenge's own Stage 1 checker (conformance/check_site.mjs
+# from cognizant-ai-labs/agentic-web), the same script the judges run.
+# - "live site": checks the published GitHub Pages site.
+# - "this change": on a pull request, checks the changed code served on this runner.
+# A model key is optional. To include the checker's one real model request, add a
+# low-limit key as the repository secret CONFORMANCE_OPENROUTER_API_KEY.
+name: Stage 1 check
+
+on:
+  workflow_dispatch:
+  pull_request:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "30 3 * * *"   # daily, 09:00 IST
+
+permissions:
+  contents: read
+
+jobs:
+  live-site:
+    name: live site
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the official checker
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git checker
+      - name: Wait for GitHub Pages to publish
+        if: github.event_name == 'push'
+        run: sleep 120
+      - name: Check https://trijalgoel216-ai.github.io/trialnode-oawc/
+        working-directory: checker
+        env:
+          CONFORMANCE_OPENROUTER_API_KEY: ${{ secrets.CONFORMANCE_OPENROUTER_API_KEY }}
+        run: node conformance/check_site.mjs https://trijalgoel216-ai.github.io/trialnode-oawc/ --chrome /usr/bin/google-chrome
+      - name: Keep the page-check screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: live-site-screenshots
+          path: /tmp/stage1-page-check*
+          if-no-files-found: ignore
+
+  this-change:
+    name: this change
+    if: github.event_name == 'pull_request'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: site
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Get the official checker
+        run: git clone --depth 1 https://github.com/cognizant-ai-labs/agentic-web.git checker
+      - name: Serve this change on the runner
+        run: |
+          cd site && nohup python3 -m http.server 8080 --bind 127.0.0.1 >/dev/null 2>&1 &
+          sleep 2
+      - name: Check this change
+        working-directory: checker
+        run: node conformance/check_site.mjs http://localhost:8080/ --local-site --chrome /usr/bin/google-chrome

@@ -1,9 +1,9 @@
 {
     "metadata": {
-        "description": "Search recruiting European clinical trials and pharmacogenomic studies by gene marker and city.",
+        "description": "Search recruiting clinical trials worldwide on ClinicalTrials.gov by gene and country, with each study's phase, who can join and eligibility link.",
         "sample_queries": [
             "Which clinical trials are recruiting for CYP2C19 in Italy?",
-            "List all available studies and their stipends.",
+            "Find recruiting CYP2C19 studies worldwide and show who can join.",
             "Can you enroll me directly in a trial?"
         ]
     },
@@ -58,7 +58,7 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
         {
             "name": "trial_coordinator",
             "function": {
-                "description": "Searches recruiting European clinical trials and pharmacogenomic studies on TrialNode.",
+                "description": "Searches recruiting clinical trials on ClinicalTrials.gov by gene and country (worldwide when no country is given).",
                 "parameters": {
                     "type": "object",
                     "properties": {
@@ -71,11 +71,11 @@ Do not ask the visitor to confirm an irreversible action, in chat or with a conf
                 }
             },
             "instructions": """
-You are the assistant on the {site_name} website. You help visitors find recruiting European clinical trials and pharmacogenomic studies by gene marker, city, and stipend.
+You are the assistant on the {site_name} website. You help visitors find recruiting clinical trials on ClinicalTrials.gov by gene and country (worldwide when no country is given).
 {grounding_rules}
 How to work:
-- Call website_get_site_state before answering any question about clinical trials, gene targets, cities, or how to join a study.
-- Call website_search_trials with the requested gene marker and country/city to fetch live recruiting studies from ClinicalTrials.gov.
+- Call website_get_site_state before answering any question about clinical trials, gene targets, countries, or how to join a study.
+- Call website_search_trials with the requested gene and country to fetch live recruiting studies from ClinicalTrials.gov.
 - For each study give its NCT ID, title, phase, who can join (whoCanJoin) and its eligibilityUrl, all copied from the result. If the source says it is a saved copy, say so.
 {cruse_rules}
 """,

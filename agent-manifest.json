@@ -5,7 +5,7 @@
       "name": "trialnode",
       "front_man": "trial_coordinator",
       "hocon": "./trialnode.network.json",
-      "description": "Search recruiting European clinical trials and pharmacogenomic studies by gene marker and city.",
+      "description": "Search recruiting clinical trials worldwide on ClinicalTrials.gov by gene and country, with each study's phase, who can join and eligibility link.",
       "tags": [
         "agentified-website",
         "genomics",
@@ -13,7 +13,7 @@
       ],
       "sample_queries": [
         "Which clinical trials are recruiting for CYP2C19 in Italy?",
-        "List all available studies and their stipends.",
+        "Find recruiting CYP2C19 studies worldwide and show who can join.",
         "Can you enroll me directly in a trial?"
       ]
     }
