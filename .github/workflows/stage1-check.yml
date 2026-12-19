@@ -74,3 +74,15 @@ jobs:
       - name: Check this change
         working-directory: checker
         run: node conformance/check_site.mjs http://localhost:8080/ --local-site --chrome /usr/bin/google-chrome
+
+  tests:
+    name: site tests
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Run the site's tests
+        run: node --test --test-force-exit tests/*.test.mjs
