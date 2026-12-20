@@ -23,3 +23,10 @@ TrialNode is an agentic website that searches **live recruiting clinical trials 
 node conformance/check_site.mjs https://trialnode-agent.github.io/trialnode-oawc/trialnode
 ```
 (from a clone of cognizant-ai-labs/agentic-web)
+
+## Benchmark: does the gene-rule reader read real studies correctly?
+```shell
+node bench/run.mjs          # the criteria saved on 20 Dec 2026
+node bench/run.mjs --live   # the same 12 studies, read from ClinicalTrials.gov now
+```
+It runs over every recruiting study whose eligibility criteria mention a metabolizer, as ClinicalTrials.gov listed them on 20 Dec 2026: 12 of 12, nothing left out. A gene rule is read in 12 of 12, and all 12 match an expectation checked by hand against each study's own page. The saved run exits non-zero if a change to the reader makes any case read differently. A study that selects by a mutation rather than a metabolizer type, and a line about medicines that act on a gene, are reported as a gene named without a result, never guessed at.

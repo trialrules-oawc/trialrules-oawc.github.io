@@ -40,6 +40,12 @@ function phenotypesIn(line) {
   return [...out];
 }
 
+// Where each phenotype's own words sit in the line, for the nearest-gene rule above.
+const PHENOTYPE_WORD = {
+  ultrarapid: "ultra", rapid: "rapid", normal: "normal", intermediate: "intermediate",
+  poor: "poor", "decreased function": "decreased", "increased function": "increased",
+};
+
 function splitSections(criteria) {
   const text = String(criteria || "");
   const m = /exclusion criteria/i.exec(text);
@@ -48,7 +54,14 @@ function splitSections(criteria) {
 }
 
 function cleanLine(line) {
-  return line.replace(/^\s*(?:[*•-]|\(?\d+[.)])\s*/, "").replace(/\\([<>*[\]])/g, "$1").replace(/\s+/g, " ").trim();
+  return line
+    .replace(/^\s*(?:[*•-]|\(?\d+[.)])\s*/, "")
+    .replace(/\\([<>*[\]])/g, "$1")
+    // Trials write the same gene several ways: "cytochrome P450 (CYP) 2D6" is CYP2D6.
+    .replace(/cytochrome\s+p-?450\s*\(?\s*cyp\s*\)?[\s-]*/gi, "CYP")
+    .replace(/\bCYP\s*-?\s*(\d[A-Z]\d+)/gi, "CYP$1")
+    .replace(/\s+/g, " ")
+    .trim();
 }
 
 // The rules about gene results, per section, with the study's own words.
@@ -60,15 +73,32 @@ export function geneticRules(criteria) {
     for (const raw of body.split(/\n+/)) {
       const line = cleanLine(raw);
       if (!line) continue;
-      const genes = [...new Set([...line.matchAll(GENE_RE)].map((g) => g[1].toUpperCase().replace(/^HLA ?/, "HLA-")))];
-      if (!genes.length) continue;
+      const hits = [...line.matchAll(GENE_RE)].map((g) => ({ gene: g[1].toUpperCase().replace(/^HLA ?/, "HLA-"), at: g.index }));
+      if (!hits.length) continue;
+      const genes = [...new Set(hits.map((h) => h.gene))];
       const phenotypes = phenotypesIn(line);
       const alleles = [...new Set(line.match(/\*\d+[A-Z]?/g) || [])];
       if (!RESULT_WORDS.test(line) || (!phenotypes.length && !alleles.length)) {
         otherMentions.push({ genes, section, text: line.slice(0, 200) });
         continue;
       }
-      for (const gene of genes) rules.push({ gene, section, phenotypes, alleles, text: line.slice(0, 200) });
+      // One line can name several genes ("DPYD variants ... UGT1A1 genotyping"). A result
+      // belongs to the gene nearest to the words that state it, not to every gene named.
+      const owner = (needle) => {
+        const at = line.toLowerCase().indexOf(needle);
+        if (at < 0 || hits.length === 1) return hits[0].gene;
+        return hits.reduce((best, h) => (Math.abs(h.at - at) < Math.abs(best.at - at) ? h : best), hits[0]).gene;
+      };
+      const perGene = new Map();
+      const add = (gene, key, value) => {
+        const e = perGene.get(gene) || { phenotypes: new Set(), alleles: new Set() };
+        e[key].add(value);
+        perGene.set(gene, e);
+      };
+      for (const p of phenotypes) add(owner(PHENOTYPE_WORD[p] || p), "phenotypes", p);
+      for (const a of alleles) add(owner(a.toLowerCase()), "alleles", a);
+      for (const [gene, e] of perGene) rules.push({ gene, section, phenotypes: [...e.phenotypes], alleles: [...e.alleles], text: line.slice(0, 200) });
+      for (const gene of genes) if (!perGene.has(gene)) otherMentions.push({ genes: [gene], section, text: line.slice(0, 200) });
     }
   }
   return { rules, otherMentions };
