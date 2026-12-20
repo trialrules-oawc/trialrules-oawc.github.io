@@ -1,0 +1,19 @@
+{
+  "readOn": "2026-12-20",
+  "query": "https://clinicaltrials.gov/api/v2/studies?query.term=AREA[EligibilityCriteria]metabolizer&filter.overallStatus=RECRUITING&pageSize=40",
+  "note": "Every recruiting study whose eligibility criteria mention a metabolizer, as ClinicalTrials.gov listed them on 20 Dec 2026 (12 of 12, nothing left out). Each study's criteria are cut to the section headers and the lines that name a gene, copied word for word. Run with --live to read the full criteria from ClinicalTrials.gov instead.",
+  "studies": [
+    { "nctId": "NCT05926271", "criteria": "Inclusion Criteria:\n\n* CYP2C19 extensive or ultra-rapid metabolizer\n\nExclusion Criteria:\n\n* CYP2C19 poor or intermediate metabolizer", "expect": "CYP2C19 in:ultrarapid,rapid,normal ex:intermediate,poor" },
+    { "nctId": "NCT07694869", "criteria": "Exclusion Criteria:\n\n10. Participants who used strong or moderate inhibitors of liver enzymes (CYP2D6) within 4 weeks prior to screening;\n16. Participants with CYP2D6 poor metabolizer;", "expect": "CYP2D6 ex:poor" },
+    { "nctId": "NCT07043270", "criteria": "Exclusion Criteria:\n\n* Known DPYD poor metabolizer genotype.\n* Known BRCA1/2 or PALB2 mutations.", "expect": "DPYD ex:poor" },
+    { "nctId": "NCT07700420", "criteria": "Exclusion Criteria:\n\n5. Known dihydropyrimidine dehydrogenase (DPYD) intermediate or poor metabolizer phenotype where administration of full dose 5-fluoruracil would be prohibitively toxic.", "expect": "DPYD ex:intermediate,poor" },
+    { "nctId": "NCT07419464", "criteria": "Exclusion Criteria:\n\n* DPYD deficiency (poor or intermediate metabolizer) as determined by next generation sequencing through blood or saliva (results of historical testing are accepted).", "expect": "DPYD ex:intermediate,poor" },
+    { "nctId": "NCT06835387", "criteria": "Exclusion Criteria:\n\n13. Use of strong inhibitors or inducers of CYP3A, CYP2C8 and UGT1A1.\n19. Known complete (poor metabolizer) DPD/DYPD deficiency. Pre-treatment testing for DPYD variants (genotyping) is strongly recomended (or required by local regulations) prior to initiating fluoropyrimidines. Pre-treatment UGT1A1 genotyping may also be considered.", "expect": "DPYD ex:poor" },
+    { "nctId": "NCT06821191", "criteria": "Exclusion Criteria:\n\n4. Predicted poor metabolizer of clopidogrel based on CYP2C19 genotyping (e.g., \\*2/\\*2 or \\*3/\\*3),", "expect": "CYP2C19 ex:poor" },
+    { "nctId": "NCT04814355", "criteria": "Exclusion Criteria\n\n* Low affinity binders (LABs) for TSPO Genotype\n* Poor CYP2C9 metabolizer", "expect": "CYP2C9 ex:poor" },
+    { "nctId": "NCT07992803", "criteria": "Inclusion Criteria:\n\n4. Trial participants must be willing to undergo genetic testing and have a confirmed CYP2C19 normal metabolizer genotype (CYP2C19\\*1/\\*1).", "expect": "CYP2C19 in:normal" },
+    { "nctId": "NCT07565428", "criteria": "Inclusion Criteria:\n\n* Must be normal or ultrarapid metabolizer for cytochrome P450 (CYP) 2D6, defined as having an activity score (AS) of \\>/= 1.25 as determined by study-specific genotyping test before the first dose of study drug dose is administered.\n\nExclusion Criteria:\n\n* Requires medication inhibiting CYP2D6.", "expect": "CYP2D6 in:ultrarapid,normal" },
+    { "nctId": "NCT07694843", "criteria": "Exclusion Criteria:\n\n7. Participants with CYP2D6 poor metabolizer;\n12. Participants who used strong or moderate inhibitors of liver enzymes (CYP2D6) within 4 weeks prior to screening;", "expect": "CYP2D6 ex:poor" },
+    { "nctId": "NCT06692933", "criteria": "Inclusion Criteria:\n\n* Confirmed by genetic test to be a CYP2C19 normal, rapid, or ultra-rapid metabolizer;\n* Not taking any medications (prescription and non-prescription, including clopidogrel) or dietary supplements/botanical products known to alter the pharmacokinetics of cannabis and/or clopidogrel;", "expect": "CYP2C19 in:ultrarapid,rapid,normal" }
+  ]
+}

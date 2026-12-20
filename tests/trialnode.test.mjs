@@ -150,3 +150,25 @@ test("gene rules: only a study ID is read, and a failed read uses the saved copy
   oneStudy({}, 404);
   assert.match((await App.page.getPrescreenRules("NCT09999999")).reason, /has no study NCT09999999/);
 });
+
+test("the benchmark over 12 real recruiting studies still reads every one the same", async () => {
+  const { geneticRules, prescreenCode } = await import("../prescreen.js");
+  const cases = JSON.parse(await readFile(new URL("../bench/cases.json", import.meta.url), "utf8"));
+  assert.equal(cases.studies.length, 12);
+  for (const c of cases.studies) {
+    const code = prescreenCode(c.nctId, geneticRules(c.criteria).rules).replace(c.nctId, "").trim();
+    assert.equal(code, c.expect, c.nctId);
+  }
+});
+
+test("a gene written apart, as trials write it, is still read", async () => {
+  const { geneticRules } = await import("../prescreen.js");
+  const { rules } = geneticRules("Inclusion Criteria:\n\n* Must be normal or ultrarapid metabolizer for cytochrome P450 (CYP) 2D6");
+  assert.equal(rules[0].gene, "CYP2D6");
+});
+
+test("a line naming two genes gives the result to the gene it belongs to", async () => {
+  const { geneticRules } = await import("../prescreen.js");
+  const { rules } = geneticRules("Exclusion Criteria:\n\n* Known complete (poor metabolizer) DPD/DYPD deficiency. Pre-treatment testing for DPYD variants is recommended. Pre-treatment UGT1A1 genotyping may also be considered.");
+  assert.deepEqual(rules.map((r) => r.gene), ["DPYD"]);
+});
