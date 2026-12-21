@@ -131,7 +131,7 @@ test("gene rules: loss-of-function carriers and numbered lists are read", async 
   oneStudy({ protocolSection: { identificationModule: { nctId: "NCT00000002" }, eligibilityModule: { sex: "FEMALE", eligibilityCriteria: "Key Inclusion Criteria:\n\n1. Carrier of at least one CYP2C19 loss-of-function allele (*2 or *3)\n\nKey Exclusion Criteria:\n\n1. SLCO1B1 decreased function genotype" } } });
   const r = await App.page.getPrescreenRules("nct00000002");
   assert.equal(r.sex, "women only");
-  assert.equal(r.prescreenCode, "NCT00000002 CYP2C19 in:intermediate,poor ; SLCO1B1 ex:decreased_function");
+  assert.equal(r.prescreenCode, "NCT00000002 CYP2C19 in:intermediate,poor SLCO1B1 ex:decreased_function");
   assert.deepEqual(r.geneticRules[0].alleles, ["*2", "*3"]);
 });
 
@@ -171,4 +171,44 @@ test("a line naming two genes gives the result to the gene it belongs to", async
   const { geneticRules } = await import("../prescreen.js");
   const { rules } = geneticRules("Exclusion Criteria:\n\n* Known complete (poor metabolizer) DPD/DYPD deficiency. Pre-treatment testing for DPYD variants is recommended. Pre-treatment UGT1A1 genotyping may also be considered.");
   assert.deepEqual(rules.map((r) => r.gene), ["DPYD"]);
+});
+
+test("gene rules: a rare-disease study's variant rule, its exon ranges and its bars on entry", async () => {
+  const { geneticRules, prescreenCode } = await import("../prescreen.js");
+  // NCT07627971, a gene therapy for GJB2 hearing loss, read from ClinicalTrials.gov.
+  const gjb2 = geneticRules([
+    "Inclusion Criteria:",
+    "* Subjects must have at least two (biallelic) pathogenic or likely pathogenic variants in the GJB2 gene",
+    "Exclusion Criteria:",
+    "* Subject has autosomal dominant nonsyndromic hearing loss due to GJB2 mutation.",
+  ].join("\n"));
+  assert.equal(prescreenCode("NCT07627971", gjb2.rules, gjb2.therapyNotes), "NCT07627971 GJB2 var-in:pathogenic,biallelic");
+  assert.equal(gjb2.rules[0].kind, "variant");
+
+  // NCT06138639, a Duchenne gene therapy: a gene written in words, exon ranges, and the
+  // two bars that decide entry before any gene result does.
+  const dmd = geneticRules([
+    "Inclusion Criteria:",
+    "* Established clinical diagnosis of DMD and documented dystrophin gene mutation predictive of DMD phenotype confirmed by Sponsor genetic testing.",
+    "* Negative for AAV antibodies.",
+    "Exclusion Criteria:",
+    "* Current or prior treatment with an approved or investigational gene transfer drug.",
+    "* Established clinical diagnosis of DMD that is associated with any deletion mutation invariant or variant predicted to not express exons 1 to 11 or, exons 42 to 45, or exons 57 to 69, inclusive, in the DMD gene as documented by a genetic report and confirmed by Sponsor genetic testing.",
+  ].join("\n"));
+  const code = prescreenCode("NCT06138639", dmd.rules, dmd.therapyNotes);
+  assert.match(code, /DMD /);
+  assert.match(code, /exon-ex:1-11,42-45,57-69/);
+  assert.match(code, /bars:.*antibodies_to_the_carrier_virus/);
+  assert.match(code, /a_gene_therapy_already_received/);
+});
+
+test("gene rules: a gene is only read where the sentence says it is one", async () => {
+  const { geneticRules } = await import("../prescreen.js");
+  // No gene word, so nothing here is taken for a gene symbol.
+  const none = geneticRules("Inclusion Criteria:\n* ALT and AST within 1.5 x ULN, ECOG 0 to 2, no MRI contraindication");
+  assert.equal(none.rules.length, 0);
+  assert.equal(none.otherMentions.length, 0);
+  // A gene named in words that is not in the HGNC register is left alone.
+  const words = geneticRules("Inclusion Criteria:\n* A pathogenic variant in the frataxin gene");
+  assert.equal(words.rules.length, 0);
 });

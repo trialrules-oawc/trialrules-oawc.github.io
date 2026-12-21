@@ -36,16 +36,21 @@ export class App {
   static page = {
     version: 1,
 
-    async searchLiveTrials(geneQuery = "CYP2C19", locationQuery = "") {
-      // Callers are untrusted: keep only a short gene symbol and a short place name.
-      const cleanGene = String(geneQuery || "CYP2C19").replace(/[^A-Za-z0-9*:\/ -]/g, "").trim().slice(0, 20) || "CYP2C19";
+    async searchLiveTrials(geneQuery = "CYP2C19", locationQuery = "", conditionQuery = "") {
+      // Callers are untrusted: keep only a short gene symbol, place name and condition.
+      const cleanCond = String(conditionQuery || "").replace(/[^\p{L}\p{N} .,'-]/gu, "").trim().slice(0, 60);
+      // A condition on its own is a whole search, so the gene is not filled in for it.
+      // Someone looking for a trial for Duchenne muscular dystrophy may not know a symbol.
+      const fallbackGene = cleanCond ? "" : "CYP2C19";
+      const cleanGene = String(geneQuery ?? fallbackGene).replace(/[^A-Za-z0-9*:\/ -]/g, "").trim().slice(0, 20) || fallbackGene;
       const cleanLoc = String(locationQuery || "").replace(/[^\p{L} .,'-]/gu, "").trim().slice(0, 40);
       const params = new URLSearchParams({
-        "query.term": cleanGene,
         "filter.overallStatus": "RECRUITING",
         pageSize: "10",
         format: "json",
       });
+      if (cleanGene) params.set("query.term", cleanGene);
+      if (cleanCond) params.set("query.cond", cleanCond);
       if (cleanLoc) {
         params.set("query.locn", cleanLoc);
       }
@@ -73,11 +78,16 @@ export class App {
               : cleanLoc || "International";
             const elig = p.eligibilityModule || {};
             const ages = [elig.minimumAge, elig.maximumAge].filter(Boolean).join(" to ");
+            // ClinicalTrials.gov's own word for a gene or cell therapy is the intervention
+            // type GENETIC. It is read from the study record, never guessed from the title.
+            const interventions = p.armsInterventionsModule?.interventions || [];
             return {
               id,
               title,
               city: locText,
               gene: cleanGene,
+              geneOrCellTherapy: interventions.some((i) => i.type === "GENETIC"),
+              treatments: interventions.map((i) => i.name).filter(Boolean).slice(0, 3).join(", "),
               status: p.statusModule?.overallStatus || "RECRUITING",
               phase: (p.designModule?.phases || []).join(", ").replace(/EARLY_/g, "Early ").replace(/PHASE/g, "Phase ").replace(/NA/g, "Not applicable") || "Not listed",
               conditions: (p.conditionsModule?.conditions || []).slice(0, 3).join(", "),
@@ -92,13 +102,14 @@ export class App {
 
         return {
           source: "ClinicalTrials.gov Live v2 API",
-          query: `${cleanGene} (${cleanLoc || "Worldwide"})`,
+          query: `${[cleanGene, cleanCond].filter(Boolean).join(" + ") || "anything"} (${cleanLoc || "Worldwide"})`,
           count: studies.length,
           trials: studies,
           note:
             studies.length === 0
-              ? `0 recruiting studies found ${cleanLoc ? `in ${cleanLoc}` : "worldwide"} for ${cleanGene}.${cleanLoc ? " Try leaving the country blank to search worldwide." : ""}`
-              : `Found ${studies.length} recruiting ${studies.length === 1 ? "study" : "studies"} with active sites in ${cleanLoc || "any country"}.`,
+              ? `0 recruiting studies found ${cleanLoc ? `in ${cleanLoc}` : "worldwide"} for ${[cleanGene, cleanCond].filter(Boolean).join(" + ")}.${cleanLoc ? " Try leaving the country blank to search worldwide." : ""}`
+              : `Found ${studies.length} recruiting ${studies.length === 1 ? "study" : "studies"} with active sites in ${cleanLoc || "any country"}` +
+                `${studies.filter((t) => t.geneOrCellTherapy).length ? `, of which ${studies.filter((t) => t.geneOrCellTherapy).length} test a gene or cell therapy` : ""}.`,
           howToJoin: "Contact the study team listed on each study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
         };
       } catch (err) {
@@ -124,7 +135,7 @@ export class App {
     async getPrescreenRules(nctId) {
       const id = String(nctId || "").toUpperCase().match(/NCT\d{8}/)?.[0];
       if (!id) return { ok: false, reason: "Give a study ID in the form NCT followed by 8 digits, such as NCT05926271." };
-      const fields = "NCTId,BriefTitle,OverallStatus,EligibilityModule";
+      const fields = "NCTId,BriefTitle,OverallStatus,EligibilityModule,ArmsInterventionsModule";
       const apiUrl = "https://clinicaltrials.gov" + "/api/v2/studies/" + id + "?format=json&fields=" + fields;
       let study;
       let source = "ClinicalTrials.gov Live v2 API";
@@ -143,9 +154,14 @@ export class App {
         ok: true,
         source,
         ...r,
-        note: r.hasGeneticRule
-          ? "These are the study's own rules about gene results. Your own site can compare them with your result; TrialNode never sees it. This is a pre-screen: the study team decides who can join."
-          : "This study lists no rule about a gene result, so a gene result neither includes nor excludes you. Its other criteria are on the study page; the study team decides who can join.",
+        note: [
+          r.hasGeneticRule
+            ? "These are the study's own rules about gene results. Your own site can compare them with your result; TrialNode never sees it. This is a pre-screen: the study team decides who can join."
+            : "This study lists no rule about a gene result, so a gene result neither includes nor excludes you. Its other criteria are on the study page; the study team decides who can join.",
+          r.hasVariantRule ? "It picks people by what a genetic report found, so the words on your report matter: which gene, whether a variant was called pathogenic, and whether one or both copies carry one." : "",
+          r.therapyNotes.length ? "It also sets bars that decide entry before a gene result does. They are listed under therapyNotes, and only the study team can check them." : "",
+          r.isGeneTherapy ? "ClinicalTrials.gov lists this study's treatment as a gene or cell therapy." : "",
+        ].filter(Boolean).join(" "),
       };
     },
 
@@ -165,12 +181,12 @@ function escapeHtml(text) {
   return String(text).replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 }
 
-async function renderTrials(gene = "CYP2C19", location = "") {
+async function renderTrials(gene = "CYP2C19", location = "", condition = "") {
   const list = document.querySelector("#trial-list");
   const sourceEl = document.querySelector("#source-label");
   if (!list) return;
   list.innerHTML = "<li>Querying ClinicalTrials.gov v2 API…</li>";
-  const state = await App.page.searchLiveTrials(gene, location);
+  const state = await App.page.searchLiveTrials(gene, location, condition);
   if (sourceEl) sourceEl.textContent = state.source;
   if (!state.trials.length) {
     list.innerHTML = `<li><em>${escapeHtml(state.note || "No studies found.")}</em></li>`;
@@ -180,6 +196,7 @@ async function renderTrials(gene = "CYP2C19", location = "") {
     .map(
       (t) =>
         `<li><a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}" target="_blank" rel="noopener"><strong>${escapeHtml(t.id)}</strong></a>: ${escapeHtml(t.title)} — <em>${escapeHtml(t.city)}</em> (${escapeHtml(t.status)})` +
+        (t.geneOrCellTherapy ? ` <span class="therapy-tag">gene or cell therapy</span>` : "") +
         `<br><small>${t.phase ? `${escapeHtml(t.phase)} · ${escapeHtml(t.whoCanJoin || "")}${t.conditions ? ` · ${escapeHtml(t.conditions)}` : ""} · ` : ""}<a href="https://clinicaltrials.gov/study/${encodeURIComponent(t.id)}#participation-criteria" target="_blank" rel="noopener">Who can join</a>` +
         ` · <button type="button" class="rules-btn" data-nct="${escapeHtml(t.id)}" aria-controls="rules-${escapeHtml(t.id)}">Gene rules</button></small>` +
         `<div class="rules-out" id="rules-${escapeHtml(t.id)}" role="status" aria-live="polite"></div>` +
@@ -199,9 +216,25 @@ async function showRules(button) {
     out.textContent = r.reason;
     return;
   }
-  const lines = r.geneticRules.map((g) => `<li><strong>${g.section === "inclusion" ? "Includes" : "Excludes"}:</strong> ${escapeHtml(g.text)}</li>`).join("");
+  // What the study asks for, in its own words, with the part a report can answer named.
+  const asks = (g) => [
+    g.phenotypes.length ? `how fast you process a medicine: ${g.phenotypes.join(", ")}` : "",
+    g.alleles.length ? `allele ${g.alleles.join(", ")}` : "",
+    g.variants.length ? `on a genetic report: ${g.variants.join(", ")}` : "",
+    g.exons.length ? `exon ${g.exons.join(", ")}` : "",
+  ].filter(Boolean).join("; ");
+  const lines = r.geneticRules.map((g) =>
+    `<li><strong>${g.section === "inclusion" ? "Includes" : "Excludes"}</strong>` +
+    `${g.gene === "?" ? "" : ` · ${escapeHtml(g.gene)}`}${asks(g) ? ` · ${escapeHtml(asks(g))}` : ""}` +
+    `<br><small>${escapeHtml(g.text)}</small></li>`).join("");
+  const bars = r.therapyNotes.map((n) =>
+    `<li><strong>${escapeHtml(n.kind)}</strong> · ${escapeHtml(n.means)}<br><small>${escapeHtml(n.text)}</small></li>`).join("");
+  const named = r.otherGeneMentions.map((m) =>
+    `<li><small>${escapeHtml(m.genes.join(", "))}: ${escapeHtml(m.text)}</small></li>`).join("");
   out.innerHTML = `<p><small>Age ${escapeHtml(r.age)} · sex: ${escapeHtml(r.sex)}</small></p>` +
-    (lines ? `<ul>${lines}</ul>` : "") +
+    (lines ? `<p><small>Rules about a gene result</small></p><ul>${lines}</ul>` : "") +
+    (bars ? `<p><small>Decided before a gene result</small></p><ul>${bars}</ul>` : "") +
+    (named ? `<p><small>Named without a result, shown so you can read them yourself</small></p><ul>${named}</ul>` : "") +
     `<p><small>${escapeHtml(r.note)} Source: ${escapeHtml(r.source)}.</small></p>`;
 }
 
@@ -218,9 +251,10 @@ if (typeof document !== "undefined") {
   if (form) {
     form.addEventListener("submit", (e) => {
       e.preventDefault();
-      const g = document.querySelector("#gene-query").value.trim() || "CYP2C19";
+      const c = document.querySelector("#cond-query")?.value.trim() || "";
+      const g = document.querySelector("#gene-query").value.trim() || (c ? "" : "CYP2C19");
       const l = document.querySelector("#loc-query").value.trim();
-      renderTrials(g, l);
+      renderTrials(g, l, c);
     });
   }
 }

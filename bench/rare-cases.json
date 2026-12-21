@@ -1,0 +1,67 @@
+{
+  "readOn": "2026-12-21",
+  "query": "https://clinicaltrials.gov/api/v2/studies?query.term=AREA[EligibilityCriteria](biallelic OR \"pathogenic variant\")&filter.overallStatus=RECRUITING  and  &query.intr=gene therapy&filter.overallStatus=RECRUITING",
+  "note": "Ten recruiting rare-disease and gene-therapy studies, read from ClinicalTrials.gov on 21 Dec 2026. Each study's criteria are cut to the section headers and the lines that name a gene or a bar on entry, copied word for word, including the spelling each study used (NCT06680934 writes CAPB2 in one line and CABP2 in the other). Run with --live to read the full criteria from ClinicalTrials.gov instead.",
+  "studies": [
+    {
+      "nctId": "NCT06214507",
+      "about": "Danon disease natural history (LAMP2)",
+      "criteria": "Prospective Cohort:\n1. Documentation of a pathogenic or likely pathogenic variant of the LAMP2 gene by a CLIA-certified genetic testing laboratory\nKey Exclusion Criteria:\n1. Previous treatment with a gene therapy",
+      "expect": "LAMP2 var-in:pathogenic bars:a_gene_therapy_already_received"
+    },
+    {
+      "nctId": "NCT06680934",
+      "about": "CABP2 registry and natural history",
+      "criteria": "Inclusion Criteria:\n* A molecular genetic diagnosis involving biallelic variants in CAPB2 and audiometry\nExclusion Criteria:\n* Patients with evidence of non-CABP2 molecular genetic diagnoses",
+      "expect": "CAPB2 var-in:biallelic"
+    },
+    {
+      "nctId": "NCT07627971",
+      "about": "SKY-GJB2 gene therapy for GJB2 hearing loss",
+      "criteria": "Inclusion Criteria:\n* Subjects must have at least two (biallelic) pathogenic or likely pathogenic variants in the GJB2 gene\nExclusion Criteria:\n* Subject has non-GJB2 mediated hearing loss including genetic, syndromic, or non-syndromic hearing loss that is not associated with GJB2 mutations.\n* Subject has autosomal dominant nonsyndromic hearing loss due to GJB2 mutation.",
+      "expect": "GJB2 var-in:pathogenic,biallelic"
+    },
+    {
+      "nctId": "NCT06138639",
+      "about": "SGT-003 gene therapy in Duchenne muscular dystrophy",
+      "criteria": "Inclusion Criteria:\n* Established clinical diagnosis of DMD and documented dystrophin gene mutation predictive of DMD phenotype confirmed by Sponsor genetic testing. In cases where a genotype may be predictive of residual dystrophin production and/or a clear clinical diagnosis of DMD cannot be made (e.g., due to age), evaluation of dystrophin levels in baseline muscle biopsies may be required to determine eligibility under this criterion.\n* Negative for AAV antibodies.\nExclusion Criteria:\n* Treatment with dystrophin modifying drugs within 3 months prior to screening.\n* Current or prior treatment with an approved or investigational gene transfer drug.\n* Established clinical diagnosis of DMD that is associated with any deletion mutation invariant or variant predicted to not express exons 1 to 11 or, exons 42 to 45, or exons 57 to 69, inclusive, in the DMD gene as documented by a genetic report and confirmed by Sponsor genetic testing.",
+      "expect": "DMD var-in:a_variant_of_any_kind var-ex:deletion exon-ex:1-11,42-45,57-69 bars:antibodies_to_the_carrier_virus,other_treatment_already_received_for_the_same_gene,a_gene_therapy_already_received"
+    },
+    {
+      "nctId": "NCT07856329",
+      "about": "GNT0004 gene therapy in Duchenne muscular dystrophy",
+      "criteria": "Inclusion Criteria:\n5. Positive genetic testing with detailed genotyping confirmation of DMD.\nExclusion Criteria:\n1. DMD patients with any mutations affecting: exons 1 through 17, for Part 1 participants; affecting exons 8 and/or 9 for Part 2 participants.\n2. Presence of neutralizing antibodies against AAV8.\n16. Previous gene therapy for DMD.",
+      "expect": "? exon-ex:1-17,8-9 bars:antibodies_to_the_carrier_virus,a_gene_therapy_already_received"
+    },
+    {
+      "nctId": "NCT06160791",
+      "about": "Ruxolitinib for hemophagocytic lymphohistiocytosis",
+      "criteria": "Inclusion Criteria:\n* Participants must have active HLH and meet \\>= 5 of 8 of the HLH-2004 diagnostic criteria, or have familial/primary HLH with pathogenic/likely pathogenic germline variant(s) in genes known to cause HLH (e.g., PRF1, UNC13D, Syntaxin 11 (STX11), Syntaxin-binding protein 2 (STXBP2), RAB27A, SH2 domain-containing protein 1A (SH2D1A), baculovirus inhibitor of apoptosis repeat containing protein 4 (BIRC4), Lysosomal trafficking regulator (LYST), interleukin-2-inducible T-cell kinase (ITK), SLC7A7, X-linked immunodeficiency with magnesium defect, Epstein-Barr virus infection, and neoplasia (XMEN), Hermansky-Pudlak syndrome (HPS), NLR family CARD domain-containing protein 4 (NLCR4) or other immune regulatory genes.\nExclusion Criteria:\n* Hypersensitivity to ruxolitinib or any of its excipients",
+      "expect": "PRF1 var-in:pathogenic,germline UNC13D var-in:pathogenic,germline STX11 var-in:pathogenic,germline STXBP2 var-in:pathogenic,germline RAB27A var-in:pathogenic,germline SH2D1A var-in:pathogenic,germline BIRC4 var-in:pathogenic,germline LYST var-in:pathogenic,germline ITK var-in:pathogenic,germline SLC7A7 var-in:pathogenic,germline"
+    },
+    {
+      "nctId": "NCT07181837",
+      "about": "MVX-220 gene therapy in Angelman syndrome",
+      "criteria": "Key Inclusion Criteria:\n2. Symptoms consistent with AS and documented genetic confirmation of one of the following genotypes resulting in a diagnosis of AS:\n1. Full maternal UBE3A gene deletion causing AS in the region of 15q11.2-q13\n2. Uniparental disomy\n3. Imprinting center defect\nKey Exclusion Criteria:\n4. Any known history and/or family history of disordered complement function and/or complement gene mutation(s).\n9. Prior treatment with an antisense oligonucleotide within 1 year of hospital admission.\n10. A history of gene therapy administration.",
+      "expect": "UBE3A var-in:deletion bars:other_treatment_already_received_for_the_same_gene,a_gene_therapy_already_received"
+    },
+    {
+      "nctId": "NCT06580314",
+      "about": "Olaparib with or without bevacizumab in ovarian cancer",
+      "criteria": "Inclusion Criteria:\n* Other epithelial ovarian cancer with BRCA1/2 deleterious alteration (germline or somatic), (excluding tumors that are known mismatch repair deficient/microsatellite instability high (MMR-D/MSI-H) or POLE ultramutated)\n* Documented variant (tumor or germline) in BRCA1 or BRCA2 that is predicted to be pathogenic or suspected pathogenic (deleterious alteration)\nExclusion Criteria:\n* No concomitant use of strong or moderate CYP3A inducers",
+      "expect": "BRCA1 var-in:pathogenic,germline,somatic BRCA2 var-in:pathogenic,germline,somatic"
+    },
+    {
+      "nctId": "NCT06519682",
+      "about": "Upfront adaptive immunotherapy in replication-repair deficient high-grade glioma",
+      "criteria": "Inclusion Criteria:\n3.1.3 Proof of RRD: By tumor immunohistochemistry showing functional loss of mismatch repair gene expression (MLH1, MSH2, MSH6, PMS2), or based on prior germline testing confirming congenital mismatch repair deficiency (CMMRD) or Lynch syndrome. To be done locally. Results have to be available within four weeks of last surgery.\nExclusion Criteria:\n3.2.1 Anti-cancer agents: Patients who are currently receiving other anti-cancer agents are not eligible.",
+      "expect": "MLH1 var-in:germline MSH2 var-in:germline MSH6 var-in:germline PMS2 var-in:germline"
+    },
+    {
+      "nctId": "NCT07182227",
+      "about": "PS-002 gene therapy in IgA nephropathy (no gene rule for entry)",
+      "criteria": "Inclusion Criteria:\n* Diagnosis of primary IgA nephropathy (IgAN) as evidenced by renal biopsy.\nExclusion Criteria:\n* Prior treatment with PS-002 or any other gene therapy, or participation in any other investigational trial during this study.",
+      "expect": "bars:a_gene_therapy_already_received"
+    }
+  ]
+}
