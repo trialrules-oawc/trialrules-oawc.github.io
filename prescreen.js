@@ -116,7 +116,7 @@ function variantStatusIn(line) {
   // holds two: "Known DPD deficiency. Pre-treatment testing for DPYD variants is ..."
   // asks for a test, and says nothing about what a report shows.
   const hasOne = (t) => /\bvariants?\b|\bmutations?\b|\balterations?\b/.test(t) &&
-    /\bknown\b|\bdocumented\b|\bcarrier\b|\bpresence of\b|\bpositive for\b|\bpatients? with\b|\bsubjects? with\b|\bparticipants? with\b|\bconfirmation of\b/.test(t);
+    /\bknown\b|\bdocumented\b|\bcarrier\b|\bpresence of\b|\bpositive for\b|\bpatients? with\b|\bsubjects? with\b|\bparticipants? with\b|\bconfirmation of\b|\bconfirm(?:ed|ing|s)\b/.test(t);
   if (!out.size && text.split(/(?<=\.)\s+/).some(hasOne)) out.add("a variant of any kind");
   return [...out];
 }
@@ -124,7 +124,7 @@ function variantStatusIn(line) {
 // Whether the study says the result has to come from a lab report. This is a requirement
 // on the paperwork, not a result the visitor can compare, so it is kept apart.
 function needsReport(line) {
-  return /\bmolecular genetic diagnosis\b|\bgenetic confirmation\b|\bgenetic testing\b|\bgenetic report\b|\bdocumented\b|\bdocumentation of\b|\bCLIA-certified\b/i.test(line);
+  return /\bmolecular genetic diagnosis\b|\bgenetic confirmation\b|\bgenetic test(?:ing)?\b|\bgenetic report\b|\bdocumented\b|\bdocumentation of\b|\bCLIA-certified\b|\bconfirm(?:ed|ing|s)\b/i.test(line);
 }
 
 // Exons a line names, as ranges: "exons 1 to 11, exons 42 to 45" and "exons 8 and/or 9".
@@ -243,7 +243,7 @@ export function geneticRules(criteria) {
       const variants = variantStatusIn(line);
       const exons = exonsIn(line);
       const report = needsReport(line);
-      if (!RESULT_WORDS.test(line) || (!phenotypes.length && !alleles.length && !variants.length && !report)) {
+      if (!RESULT_WORDS.test(line) || (!phenotypes.length && !alleles.length && !variants.length && !exons.length && !report)) {
         otherMentions.push({ genes, section, text: line.slice(0, 200) });
         continue;
       }
