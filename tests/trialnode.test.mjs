@@ -212,3 +212,20 @@ test("gene rules: a gene is only read where the sentence says it is one", async 
   const words = geneticRules("Inclusion Criteria:\n* A pathogenic variant in the frataxin gene");
   assert.equal(words.rules.length, 0);
 });
+
+test("gene rules: an exon rule is read even where the study names no kind of variant", async () => {
+  const { geneticRules, prescreenCode } = await import("../prescreen.js");
+  // NCT07587242, a recruiting exon-44-skipping study, read from ClinicalTrials.gov on
+  // 22 Dec 2026. Its one genetic rule names an exon and no kind of variant.
+  const r = geneticRules([
+    "Key Inclusion Criteria:",
+    "* Ambulatory males with clinical and genetic diagnosis of DMD",
+    "* Acceptable genetic test confirming dystrophin gene mutation amenable to exon 44 skipping",
+    "Key Exclusion Criteria:",
+    "* Previous treatment cell or gene therapy.",
+  ].join("\n"));
+  const code = prescreenCode("NCT07587242", r.rules, r.therapyNotes);
+  assert.match(code, /DMD /);
+  assert.match(code, /exon-in:44-44/);
+  assert.match(code, /bars:a_gene_therapy_already_received/);
+});
