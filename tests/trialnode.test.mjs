@@ -229,3 +229,12 @@ test("gene rules: an exon rule is read even where the study names no kind of var
   assert.match(code, /exon-in:44-44/);
   assert.match(code, /bars:a_gene_therapy_already_received/);
 });
+
+test("the page's claim check refuses a gene result and accepts a plain search", async () => {
+  const { tryCall } = await import("../claims.js");
+  const refused = tryCall("search_trials", { gene: "CYP2C19", result: "poor metabolizer" });
+  assert.equal(refused.accepted, false);
+  assert.match(refused.reason, /Unexpected arguments\.result/);
+  assert.equal(tryCall("search_trials", { gene: "CYP2C19", location: "Netherlands" }).accepted, true);
+  assert.equal(tryCall("get_prescreen_rules", { nctId: "NCT05926271", genotype: "*2/*2" }).accepted, false);
+});
