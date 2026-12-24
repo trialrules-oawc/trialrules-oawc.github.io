@@ -10,7 +10,7 @@ registerActions({ register: (def) => schemas.push({ name: def.name, inputSchema:
 function fields(schema) {
   const props = Object.entries(schema.properties || {});
   if (!props.length) return "no fields";
-  return props.map(([k, v]) => (v.maxLength ? `${k} (up to ${v.maxLength} characters)` : k)).join(", ");
+  return props.map(([k, v]) => (v.maxLength ? `${k} (${v.minLength === v.maxLength ? "exactly" : "up to"} ${v.maxLength} characters)` : k)).join(", ");
 }
 
 export function tryCall(name, args) {

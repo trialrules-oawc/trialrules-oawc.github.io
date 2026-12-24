@@ -1,5 +1,5 @@
 // Site B: TrialNode — Live ClinicalTrials.gov v2 API + Strict Location Filter
-import { readStudy } from "./prescreen.js";
+import { isGeneOrCellTherapy, readStudy } from "./prescreen.js";
 
 export class App {
   // A saved copy of one real recruiting study, shown only when the live search fails.
@@ -78,15 +78,14 @@ export class App {
               : cleanLoc || "International";
             const elig = p.eligibilityModule || {};
             const ages = [elig.minimumAge, elig.maximumAge].filter(Boolean).join(" to ");
-            // ClinicalTrials.gov's own word for a gene or cell therapy is the intervention
-            // type GENETIC. It is read from the study record, never guessed from the title.
+            // Gene or cell therapy as prescreen.js reads it from the study record.
             const interventions = p.armsInterventionsModule?.interventions || [];
             return {
               id,
               title,
               city: locText,
               gene: cleanGene,
-              geneOrCellTherapy: interventions.some((i) => i.type === "GENETIC"),
+              geneOrCellTherapy: isGeneOrCellTherapy(interventions),
               treatments: interventions.map((i) => i.name).filter(Boolean).slice(0, 3).join(", "),
               status: p.statusModule?.overallStatus || "RECRUITING",
               phase: (p.designModule?.phases || []).join(", ").replace(/EARLY_/g, "Early ").replace(/PHASE/g, "Phase ").replace(/NA/g, "Not applicable") || "Not listed",
