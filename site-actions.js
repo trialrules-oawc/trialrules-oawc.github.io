@@ -1,3 +1,4 @@
+import { Guard } from "./guard.js";
 import { App } from "./script.js";
 
 class SiteActions {
@@ -7,7 +8,7 @@ class SiteActions {
       description: "Read TrialNode's default search: recruiting CYP2C19 studies worldwide, live from ClinicalTrials.gov.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
-      execute: () => App.page.getState(),
+      execute: async () => Guard.screenResult(await App.page.getState()),
     });
 
     actions.register({
@@ -23,7 +24,7 @@ class SiteActions {
           condition: { type: "string", maxLength: 60, description: "Condition or disease (e.g., Duchenne muscular dystrophy, Danon disease). Leave out to search by gene alone." },
         },
       },
-      execute: (args) => App.page.searchLiveTrials(args.gene ?? "", args.location || "", args.condition || ""),
+      execute: async (args) => Guard.screenResult(await App.page.searchLiveTrials(args.gene ?? "", args.location || "", args.condition || "")),
     });
 
     actions.register({
@@ -38,7 +39,7 @@ class SiteActions {
           nctId: { type: "string", minLength: 11, maxLength: 11, description: "The study's ID, such as NCT05926271." },
         },
       },
-      execute: (args) => App.page.getPrescreenRules(args.nctId),
+      execute: async (args) => Guard.screenResult(await App.page.getPrescreenRules(args.nctId)),
     });
   }
 }

@@ -668,13 +668,23 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       }
       if (!result) throw new Error("The agent turn ended without a result.");
       turnStatusController.finalAnswerStarted();
-      const clean = visibleText(result.text);
+      let clean = visibleText(result.text);
+      let presentation = result.presentation;
+      // TrialNode addition to the runtime: the page may check the answer before it is
+      // shown. Set engine.onAnswerText to a function that takes the text and the widgets
+      // and returns {text, presentation} to show. This is the only place an answer is
+      // rendered, so a held-back answer has no second path to the screen.
+      if (typeof engine.onAnswerText === "function") {
+        const checked = engine.onAnswerText(clean, presentation);
+        if (typeof checked === "string") clean = checked;
+        else if (checked) ({ text: clean, presentation } = checked);
+      }
       // Always show the cleaned text — never the raw answer or retained streamed text
       // (which could be an AAOSA envelope / cruse-ui JSON). Empty is fine: widgets carry the turn.
       if (!currentBot) currentBot = addBubble(msgs, "bot", clean);
       renderMarkdown(currentBot, clean);
       if (!clean) currentBot.remove();
-      renderPresentation(msgs, result.presentation, runUserTurn, result.turnId);
+      renderPresentation(msgs, presentation, runUserTurn, result.turnId);
       renderPrivateNote(msgs, result.privateData);
       requestAnimationFrame(() => { msgs.scrollTop = msgs.scrollHeight; });
     } catch (err) {

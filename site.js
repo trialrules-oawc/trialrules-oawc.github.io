@@ -1,6 +1,7 @@
 // Mounts the assistant inside the existing page. Load it with:
 //   <script type="module" src="site.js"></script>
 import { App } from "./script.js";
+import { Guard } from "./guard.js";
 
 /**
  * Boots the browser runtime in the page's assistant section.
@@ -38,6 +39,8 @@ export class AssistantMount {
       booted.engine.onActionConfirm = AssistantMount.review;
       AssistantMount.defaultConsent = booted.engine.onConsent;
       booted.engine.onConsent = AssistantMount.consent;
+      // The assistant's own words are checked at the one place they are drawn.
+      booted.engine.onAnswerText = (text, presentation) => Guard.screenAnswer(text, presentation);
       const needsKey = AssistantMount.needsKey(booted.engine);
       status.textContent = needsKey
         ? "Assistant needs your AI provider key. Add it in AI model settings below."

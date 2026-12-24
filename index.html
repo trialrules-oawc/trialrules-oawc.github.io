@@ -32,9 +32,9 @@
       .flow .up::before { content: "↑"; }
       .browser { border: 2px dashed #5eead4; border-radius: 10px; padding: 8px; }
       .browser > p { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #0f766e; }
-      #claim-out { font-size: 14px; }
-      #claim-out .ok { color: #166534; }
-      #claim-out .no { color: #991b1b; }
+      #claim-out, #guard-out { font-size: 14px; }
+      #claim-out .ok, #guard-out .ok { color: #166534; }
+      #claim-out .no, #guard-out .no { color: #991b1b; }
       #limits ul { padding-left: 20px; }
       #limits li { margin-bottom: 6px; }
     </style>
@@ -75,15 +75,19 @@
       <p>Claim: TrialNode refuses a call that tries to send a gene result. This button runs the same check that TrialNode's bridge runs on every call from another site, with the same three action schemas.</p>
       <button type="button" id="claim-run" class="rules-btn">Try to send a gene result</button>
       <div id="claim-out" aria-live="polite"></div>
+      <p>Claim: an order planted in a study record never reaches the assistant, and an answer that obeyed one, or that contradicts a study's own record, is not shown. Study records are written by each study's sponsor. Before the assistant reads one, TrialNode replaces any text in it that tries to give orders. Before you read the assistant's answer, fixed code checks it for four things: a code word that came in with a planted order, a statement that it changed role, a link to a site other than ClinicalTrials.gov, TrialNode or BioPassport, and a statement about a study that the study's own record contradicts. This button runs both checks on a real study record with an order added to it, and on recorded answers.</p>
+      <button type="button" id="guard-run" class="rules-btn">Try a planted order</button>
+      <div id="guard-out" aria-live="polite"></div>
 
       <h2>What this site can't do</h2>
       <ul>
         <li>It does not enroll anyone or contact a study team. Each study's ClinicalTrials.gov page lists its team.</li>
         <li>"Gene rules" is a pre-screen, not a decision. It reads only what the study's eligibility text says, in words it knows, and the study team decides who can join.</li>
         <li>Where one line gives one rule for a list of genes, every gene in the list carries that rule, which can be wider than the study means.</li>
-        <li>It shows recruiting studies only, at most ten per search, in the order ClinicalTrials.gov returns them.</li>
+        <li>It shows recruiting studies only, at most five per search, taken in order from the first ten ClinicalTrials.gov returns.</li>
         <li>If ClinicalTrials.gov can't be reached, it can show only one saved study (NCT05926271, checked 19 Dec 2026), marked as a saved copy.</li>
         <li>It marks a gene or cell therapy only from the study's own intervention names: a vector, modified cells, a gene- or cell-therapy drug name, or a product code filed as genetic. A genetic test, sample or genotype is not marked, and neither is a therapy listed only under a brand name or filed as a drug under a code name.</li>
+        <li>The check on the assistant's answers has not been run against a live small model. The check itself is live on this page, but the bad answers it was tested on are recorded examples of the kind a small model gives once it obeys a planted order or misreads a record, not answers from a model run for this site. A differently worded attack could get past the shapes it looks for.</li>
         <li>Its assistant needs the visitor's own AI key, and keeps that key's settings in this browser.</li>
       </ul>
     </section>
