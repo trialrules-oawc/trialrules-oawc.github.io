@@ -9,6 +9,7 @@ TrialNode is an agentic website that searches **live recruiting clinical trials 
 - Searches the ClinicalTrials.gov v2 API from the visitor's browser, recruiting studies only.
 - Its three shared actions ask only for a gene, a condition, a country or a study's public ID, and refuse any call that adds a field. Caller input is trimmed and filtered, and every study title is escaped before it is shown.
 - If the live search fails, it shows one saved study (NCT05926271, checked 19 Dec 2026) labelled as a saved copy.
+- Study records are written by each study's sponsor, so before the assistant reads one, any text in it that tries to give orders is withheld (`guard.js`). Before the visitor reads the assistant's answer, fixed code holds it back if it repeats a code word from a planted order, says it changed role, links to a site other than ClinicalTrials.gov, TrialNode or BioPassport, or says something about a study that the study's own record contradicts (recruiting, which sex it takes, whether it has a gene rule). Its bad-answer tests are recorded examples, not answers from a live model.
 
 ## Open to any site
 `bridge/bridge-actions.js` shares three read-only actions with any origin (`callerOrigins: ["*"]`): `get_site_state`, `search_trials` and `get_prescreen_rules` (a study's own rules about gene results, read live from ClinicalTrials.gov by NCT ID, with a `prescreenCode` the caller's site can check against its visitor's result in its own browser). Any agentic site can call them after its own visitor consents.
@@ -16,7 +17,7 @@ TrialNode is an agentic website that searches **live recruiting clinical trials 
 ## Files
 - `agent-manifest.json`: the agent manifest (spec §3.3).
 - `trialnode.hocon` → `trialnode.network.json`: the agent network (built with the agentify-website skill).
-- `runtime/`: the reference browser runtime (Apache 2.0, see `runtime/LICENSE.txt`).
+- `runtime/`: the reference browser runtime (Apache 2.0, see `runtime/LICENSE.txt`). One TrialNode edit: `runtime/ui.js` passes each answer to `engine.onAnswerText` before drawing it.
 
 ## Check it
 ```shell
