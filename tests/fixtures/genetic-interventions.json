@@ -1,0 +1,559 @@
+{
+ "note": "Names of interventions that recruiting studies file under the ClinicalTrials.gov type GENETIC, read on 24 Dec 2026 (query: AREA[InterventionType]GENETIC, recruiting). Each is labelled by hand: a gene or cell therapy, or not (tests, samples, analyses, genotypes).",
+ "therapy": [
+  {
+   "nctId": "NCT07282847",
+   "name": "AB-1009 (GAA Gene)"
+  },
+  {
+   "nctId": "NCT06834529",
+   "name": "CAR2219-T cells"
+  },
+  {
+   "nctId": "NCT05747261",
+   "name": "ANB-004, dose 1"
+  },
+  {
+   "nctId": "NCT07735546",
+   "name": "UB-VV500"
+  },
+  {
+   "nctId": "NCT06533579",
+   "name": "Dose Level 1, VNX-101"
+  },
+  {
+   "nctId": "NCT07447557",
+   "name": "ELP-02"
+  },
+  {
+   "nctId": "NCT05762510",
+   "name": "GMCN-508B (LentiRed)"
+  },
+  {
+   "nctId": "NCT06910813",
+   "name": "DFT383"
+  },
+  {
+   "nctId": "NCT07072247",
+   "name": "CD19 and BCMA-targeted allogeneic CAR-T cells"
+  },
+  {
+   "nctId": "NCT06479616",
+   "name": "CS-101"
+  },
+  {
+   "nctId": "NCT05642455",
+   "name": "Afamitresgene autoleucel"
+  },
+  {
+   "nctId": "NCT04099797",
+   "name": "C7R-GD2.CART cells (IV and ICV infusion)"
+  },
+  {
+   "nctId": "NCT07680803",
+   "name": "FT007"
+  },
+  {
+   "nctId": "NCT05630651",
+   "name": "ZS801"
+  },
+  {
+   "nctId": "NCT06332807",
+   "name": "NGGT002"
+  },
+  {
+   "nctId": "NCT06474442",
+   "name": "BD111 Injection (investigational new drug)"
+  },
+  {
+   "nctId": "NCT07441226",
+   "name": "Umbilical Cord Mesenchymal Stem Cells"
+  },
+  {
+   "nctId": "NCT05986864",
+   "name": "SKG0106"
+  },
+  {
+   "nctId": "NCT06942520",
+   "name": "RGX-314 Dose 1"
+  },
+  {
+   "nctId": "NCT05991336",
+   "name": "Gene therapy"
+  },
+  {
+   "nctId": "NCT07443826",
+   "name": "AAV9-Follistatin gene therapy"
+  },
+  {
+   "nctId": "NCT06111638",
+   "name": "Single dose intravenous injection of BBM-H803"
+  },
+  {
+   "nctId": "NCT04844866",
+   "name": "MB-CART2019.1"
+  },
+  {
+   "nctId": "NCT05377307",
+   "name": "Pell's lentiviral-based gene-edited immune cell therapy"
+  },
+  {
+   "nctId": "NCT04995003",
+   "name": "T cells or CAR T cells"
+  },
+  {
+   "nctId": "NCT07630649",
+   "name": "Ixo-vec"
+  },
+  {
+   "nctId": "NCT07303296",
+   "name": "GS010 High dose"
+  },
+  {
+   "nctId": "NCT05092685",
+   "name": "AAVLK03hOTC"
+  },
+  {
+   "nctId": "NCT07543991",
+   "name": "scAAV9/JeT-GAN"
+  },
+  {
+   "nctId": "NCT06914479",
+   "name": "Ad-hCMV-Flt3L"
+  },
+  {
+   "nctId": "NCT07949149",
+   "name": "rAAV2-ND4"
+  },
+  {
+   "nctId": "NCT06539624",
+   "name": "EXG110 injection"
+  },
+  {
+   "nctId": "NCT05836259",
+   "name": "TN-201"
+  },
+  {
+   "nctId": "NCT07535372",
+   "name": "Design of patient specific ASO"
+  },
+  {
+   "nctId": "NCT06737354",
+   "name": "IVB103 Injection（Low dose）"
+  },
+  {
+   "nctId": "NCT06063850",
+   "name": "AAV9-hSyn1-miGRIK2"
+  },
+  {
+   "nctId": "NCT06003387",
+   "name": "CSL222 (AAV5-hFIXco-Padua)"
+  },
+  {
+   "nctId": "NCT04626674",
+   "name": "delandistrogene moxeparvovec"
+  },
+  {
+   "nctId": "NCT05391490",
+   "name": "KCAT19 T cells"
+  },
+  {
+   "nctId": "NCT06815432",
+   "name": "15.GPC3-CAR T cells"
+  },
+  {
+   "nctId": "NCT05858983",
+   "name": "FT-001 Low Dose"
+  },
+  {
+   "nctId": "NCT06652633",
+   "name": "GLPG CAR T-cell therapy"
+  },
+  {
+   "nctId": "NCT06500273",
+   "name": "cemacabtagene ansegedleucel"
+  },
+  {
+   "nctId": "NCT07856329",
+   "name": "GNT0004 (1x10e13 vg/kg)"
+  },
+  {
+   "nctId": "NCT07062627",
+   "name": "Anbal-cel"
+  },
+  {
+   "nctId": "NCT04819841",
+   "name": "nula-cel Drug Product"
+  },
+  {
+   "nctId": "NCT06399107",
+   "name": "Drug Product is administered by IV infusion following myeloablative conditioning with busulfan"
+  },
+  {
+   "nctId": "NCT06138639",
+   "name": "SGT-003"
+  },
+  {
+   "nctId": "NCT07181837",
+   "name": "MVX-220"
+  },
+  {
+   "nctId": "NCT07182227",
+   "name": "PS-002"
+  },
+  {
+   "nctId": "NCT07137338",
+   "name": "RP-A701 is a recombinant viral vector composed of an AAV serotype rh.74 (AAVrh.74) capsid encapsulating the transgene, BCL2-associated Athanogene 3 (BAG3)"
+  },
+  {
+   "nctId": "NCT02781922",
+   "name": "Autologous cardiac stem cells (JRM-001)"
+  },
+  {
+   "nctId": "NCT07290244",
+   "name": "ER-100 epigenetic therapy"
+  },
+  {
+   "nctId": "NCT05577091",
+   "name": "Inverse correlated dual-target, truncated IL7Ra modified CAR -expressing autologous T-lymphocytes."
+  }
+ ],
+ "notTherapy": [
+  {
+   "nctId": "NCT05262803",
+   "name": "CYP2C19*2/*3"
+  },
+  {
+   "nctId": "NCT06943586",
+   "name": "CYP2C19 Genotype Guided DAPT (dual antiplatelet therapy)"
+  },
+  {
+   "nctId": "NCT06856252",
+   "name": "Liver resection to isolate cells"
+  },
+  {
+   "nctId": "NCT00898235",
+   "name": "clonality analysis"
+  },
+  {
+   "nctId": "NCT00898235",
+   "name": "polymerase chain reaction"
+  },
+  {
+   "nctId": "NCT03580785",
+   "name": "genetic analysis"
+  },
+  {
+   "nctId": "NCT07370792",
+   "name": "blood sample"
+  },
+  {
+   "nctId": "NCT07052266",
+   "name": "MyRisk Hereditary Cancer Test"
+  },
+  {
+   "nctId": "NCT04906356",
+   "name": "Genetic sub-study"
+  },
+  {
+   "nctId": "NCT05504772",
+   "name": "Whole Genome Sequencing"
+  },
+  {
+   "nctId": "NCT05504772",
+   "name": "RNA seq"
+  },
+  {
+   "nctId": "NCT05504772",
+   "name": "DNA Methylation"
+  },
+  {
+   "nctId": "NCT05504772",
+   "name": "Patient Derived Xenograft (PDX)(in vivo)"
+  },
+  {
+   "nctId": "NCT07424560",
+   "name": "Multiplex Mutation Detection System for Bladder Cancer (Nucleic Acid Mass Spectrometry)"
+  },
+  {
+   "nctId": "NCT07468474",
+   "name": "Gene polymorphic detection"
+  },
+  {
+   "nctId": "NCT07142226",
+   "name": "Circulating Tumor DNA (ctDNA) Testing (ctDNA-based Next-Generation Sequencing (NGS))"
+  },
+  {
+   "nctId": "NCT07135323",
+   "name": "Opioid Used Disorder Risk Assessment"
+  },
+  {
+   "nctId": "NCT02834884",
+   "name": "2148 MRD"
+  },
+  {
+   "nctId": "NCT06160596",
+   "name": "Long term survival multimodal analysis"
+  },
+  {
+   "nctId": "NCT07738003",
+   "name": "Polygenic risk scores for social communication and repetitive behavior"
+  },
+  {
+   "nctId": "NCT05359796",
+   "name": "Genetic variation"
+  },
+  {
+   "nctId": "NCT05837325",
+   "name": "Biopsy"
+  },
+  {
+   "nctId": "NCT05742321",
+   "name": "Genotyping"
+  },
+  {
+   "nctId": "NCT06568601",
+   "name": "Pharmacogenetic and polygenic risk testing"
+  },
+  {
+   "nctId": "NCT06564428",
+   "name": "Suspective gene mutations and family history"
+  },
+  {
+   "nctId": "NCT06926127",
+   "name": "Whole Exome Sequencing (WES)"
+  },
+  {
+   "nctId": "NCT06869486",
+   "name": "Micronucleus Assay"
+  },
+  {
+   "nctId": "NCT06940973",
+   "name": "Parental samples"
+  },
+  {
+   "nctId": "NCT01689584",
+   "name": "salivary kit"
+  },
+  {
+   "nctId": "NCT06943365",
+   "name": "DPP6 risk haplotype"
+  },
+  {
+   "nctId": "NCT02215928",
+   "name": "mutation analysis"
+  },
+  {
+   "nctId": "NCT06336187",
+   "name": "molecular investigation"
+  },
+  {
+   "nctId": "NCT07810816",
+   "name": "CYP2D6 Genotyping and Metabolizer Phenotype Assignment"
+  },
+  {
+   "nctId": "NCT06008392",
+   "name": "Pan-genomic Testing"
+  },
+  {
+   "nctId": "NCT06196034",
+   "name": "No intervention"
+  },
+  {
+   "nctId": "NCT06393894",
+   "name": "Genetic testing for LDLR, APOB, PCSK9 and LDLRAP1 mutations and niR-126, -145 and -155 expression."
+  },
+  {
+   "nctId": "NCT05765864",
+   "name": "Genetic methods"
+  },
+  {
+   "nctId": "NCT06441955",
+   "name": "Genetic (including gene transfer, stem cell and recombinant DNA)"
+  },
+  {
+   "nctId": "NCT02604563",
+   "name": "Buccal Swab"
+  },
+  {
+   "nctId": "NCT06926816",
+   "name": "Natera® Empower™ hereditary cancer panel test"
+  },
+  {
+   "nctId": "NCT05883878",
+   "name": "PRS"
+  },
+  {
+   "nctId": "NCT05799118",
+   "name": "GWAS"
+  },
+  {
+   "nctId": "NCT06887881",
+   "name": "PIMS screening"
+  },
+  {
+   "nctId": "NCT06887881",
+   "name": "PGT-A screening"
+  },
+  {
+   "nctId": "NCT03135730",
+   "name": "ROHHAD"
+  },
+  {
+   "nctId": "NCT03019471",
+   "name": "Isolation of tumor DNA"
+  },
+  {
+   "nctId": "NCT06884163",
+   "name": "comprhensive spatial transcriptomic profile on lesional skin biopsies"
+  },
+  {
+   "nctId": "NCT06758128",
+   "name": "Evaluation of HS1,2 polymorphisms"
+  },
+  {
+   "nctId": "NCT04920812",
+   "name": "diagnosis of mitochondrial myopathy"
+  },
+  {
+   "nctId": "NCT04968834",
+   "name": "Genomic profiling"
+  },
+  {
+   "nctId": "NCT02253251",
+   "name": "KRAS-variant and microRNA binding site mutation testing"
+  },
+  {
+   "nctId": "NCT04964310",
+   "name": "genetic polymorphism"
+  },
+  {
+   "nctId": "NCT06152731",
+   "name": "tests to determine HRD status"
+  },
+  {
+   "nctId": "NCT03922893",
+   "name": "ORAGENE"
+  },
+  {
+   "nctId": "NCT06306521",
+   "name": "BeginNGS Test"
+  },
+  {
+   "nctId": "NCT07403630",
+   "name": "Cytogenetics/ FISH"
+  },
+  {
+   "nctId": "NCT07270666",
+   "name": "ctDNA Testing"
+  },
+  {
+   "nctId": "NCT05122806",
+   "name": "RNAseq"
+  },
+  {
+   "nctId": "NCT07868640",
+   "name": "Gene-alteration pair (G-A)"
+  },
+  {
+   "nctId": "NCT06206083",
+   "name": "Descriptive and analytical"
+  },
+  {
+   "nctId": "NCT07849738",
+   "name": "Cascade genetic screening by targeted Sanger sequencing"
+  },
+  {
+   "nctId": "NCT03065686",
+   "name": "identification of genetic factors"
+  },
+  {
+   "nctId": "NCT07885722",
+   "name": "Pharmacogenetic-Guided Care and Therapeutic Drug Monitoring"
+  },
+  {
+   "nctId": "NCT05597904",
+   "name": "Genetic predisposition"
+  },
+  {
+   "nctId": "NCT07054229",
+   "name": "88-gene panel for thyroid cancer"
+  },
+  {
+   "nctId": "NCT06881771",
+   "name": "CTG18.1 Expansion Status Genotyping"
+  },
+  {
+   "nctId": "NCT05724992",
+   "name": "Saliva swab testing"
+  },
+  {
+   "nctId": "NCT07235865",
+   "name": "NGS-guided regimen: Regimen A"
+  },
+  {
+   "nctId": "NCT07188506",
+   "name": "Illumina Infinium Global Screening Array 4.0 (GSA 4.0)"
+  },
+  {
+   "nctId": "NCT05026554",
+   "name": "Tape stripping"
+  },
+  {
+   "nctId": "NCT05265429",
+   "name": "Data and Specimen Collection"
+  },
+  {
+   "nctId": "NCT04763317",
+   "name": "Prostate cancer risk gene panel"
+  },
+  {
+   "nctId": "NCT02747888",
+   "name": "•Referral to Genetic Counselor, if indicated"
+  },
+  {
+   "nctId": "NCT06941584",
+   "name": "Molecular typing of HLA class I and II alleles"
+  },
+  {
+   "nctId": "NCT05520788",
+   "name": "precise medicine"
+  },
+  {
+   "nctId": "NCT00710112",
+   "name": "gene variations"
+  },
+  {
+   "nctId": "NCT02445222",
+   "name": "Previously treated CAR-T patients"
+  },
+  {
+   "nctId": "NCT07639333",
+   "name": "Non invasive prenatal test"
+  },
+  {
+   "nctId": "NCT03862365",
+   "name": "Nerve conduction Studies"
+  },
+  {
+   "nctId": "NCT06714526",
+   "name": "Point-of-Care CYP2C19 Testing"
+  },
+  {
+   "nctId": "NCT03019757",
+   "name": "APOE genotype"
+  },
+  {
+   "nctId": "NCT06557564",
+   "name": "TruGraf liver gene expression"
+  },
+  {
+   "nctId": "NCT04046796",
+   "name": "NGS Diagnostic"
+  },
+  {
+   "nctId": "NCT07030153",
+   "name": "Oral swab DNA analyzed for myopia-related gene variants"
+  }
+ ]
+}

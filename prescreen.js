@@ -323,23 +323,41 @@ export function prescreenCode(nctId, rules, therapyNotes = []) {
   return [nctId, ...parts].join(" ");
 }
 
-// ClinicalTrials.gov files a gene or cell therapy under the intervention type GENETIC,
-// but studies also file a genetic test there, such as "CYP2C19 Genotype Guided DAPT".
-// So a GENETIC intervention counts as a gene or cell therapy only where its own name does
-// not say it is a test or a genotype-guided choice.
+// Whether a study tests a gene or cell therapy, read from its own intervention records,
+// never guessed from the title.
+// ClinicalTrials.gov's type GENETIC is not enough on its own: of the recruiting studies
+// filed under it on 24 Dec 2026, most were genetic tests, sequencing, blood or saliva
+// samples, risk scores or genotypes such as "CYP2C19*2/*3", and the rest were gene and
+// cell therapies. So a GENETIC intervention counts only where its name says it is a
+// therapy (a vector, gene transfer, CAR-T or other modified cells, an injection or dose
+// of a product) or is a product code such as "VNX-101", and never where its name says it
+// is a test, a sample, an analysis, a genotype or an allele.
 // Some gene therapies are filed as DRUG or BIOLOGICAL instead, such as ELEVIDYS
-// (delandistrogene moxeparvovec). Their nonproprietary names follow the USAN stems: a
-// gene therapy's name ends in -gene and its viral vector in -vec, and a cell therapy's
-// name ends in -cel. So an intervention of any type whose name or other names use those
-// stems, or say gene or cell therapy outright, counts too.
-// All of this is read from the study record, never guessed from the title.
-const GENETIC_TEST = /genotyp|genetic test|\btest(?:s|ing)?\b|guided|pharmacogen|screening|sequencing|\bpanel\b/i;
+// (delandistrogene moxeparvovec). Those count only by a name that can mean nothing else:
+// the USAN stems (a gene therapy's name ends in -gene with a vector in -vec, a cell
+// therapy's in -cel) or the words gene or cell therapy.
+const NOT_A_THERAPY = new RegExp([
+  "genotyp", "genetic test", "\\btest(?:s|ing)?\\b", "guided", "pharmacogen", "screening",
+  "sequenc", "\\bseq\\b", "\\w+seq\\b", "\\bpanel\\b", "analy[sz]", "\\bsampl", "biops", "\\bswab", "\\bblood\\b",
+  "saliva", "profil", "polymorph", "\\bvariants?\\b", "variation", "\\balleles?\\b", "haplotype",
+  "\\brisk\\b", "predisposition", "\\bgwas\\b", "\\bprs\\b", "polygenic", "exome", "\\bgenomic",
+  "whole genome", "methylation", "biobank", "collection", "assessment", "diagnos", "detection",
+  "\\bassay", "\\barray\\b", "\\bpcr\\b", "cfdna", "ctdna", "\\bstud(?:y|ies)\\b", "observation",
+  "no intervention", "molecular", "cytogenetic", "\\bfish\\b", "transcriptom", "counsel",
+  "autopsy", "specimen", "\\bfactors\\b", "family history", "\\bdata\\b", "previously treated",
+  "including gene transfer", "\\*\\d",
+].join("|"), "i");
+const THERAPY_WORDS = /gene (?:therapy|transfer|edit)|gene-edit|epigenetic therapy|aav|adeno|lentivir|retrovir|\bvector\b|plasmid|\bcar\b|car[- ]?t(?:\b|\d)|-vec\b|\bt[- ]cells?\b|t-lymphocytes|\bnk cells\b|stem cells?\b|cell therapy|\baso\b|antisense|\bsirna\b|transgene|injection|infusion|administration|drug product|\bdose\b|[a-z]{5,}vec\b|[a-z]{6,}cel\b|-cel\b|\b[a-z]{5,}gene\s+[a-z]+/i;
+const PRODUCT_CODE = /(?:^|[\s(,:])[A-Za-z]{1,6}[- ]?[A-Za-z]{0,6}\d{2,}[A-Za-z0-9.]*(?=$|[\s),:-])/;
+// An adenoviral vector written as "Ad-hCMV-..." (letter case matters here).
+const AD_VECTOR = /\bAd\d*-[A-Za-z]/;
 const THERAPY_NAME = /\b[a-z]{5,}vec\b|\b[a-z]{5,}gene\s+[a-z]+\b|\b[a-z]{6,}cel\b|\bgene (?:therapy|transfer)\b|\bcell therapy\b|\bCAR[- ]?T\b/i;
 export function isGeneOrCellTherapy(interventions = []) {
   return interventions.some((i) => {
-    const names = [i?.name, ...(i?.otherNames || [])].filter(Boolean).join(" ");
-    if (i?.type === "GENETIC" && !GENETIC_TEST.test(names)) return true;
-    return THERAPY_NAME.test(names) && !GENETIC_TEST.test(names);
+    const names = [i?.name, ...(i?.otherNames || [])].filter(Boolean).join(" ; ");
+    if (!names || NOT_A_THERAPY.test(names)) return false;
+    if (i?.type === "GENETIC") return THERAPY_WORDS.test(names) || PRODUCT_CODE.test(names) || AD_VECTOR.test(names);
+    return THERAPY_NAME.test(names);
   });
 }
 

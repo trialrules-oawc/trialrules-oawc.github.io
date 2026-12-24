@@ -261,3 +261,12 @@ test("a gene or cell therapy filed as a drug is marked by its USAN name", async 
   // A code name alone, filed as a drug, is not enough, as the page says.
   assert.equal(isGeneOrCellTherapy([{ type: "DRUG", name: "ABC-123" }]), false);
 });
+
+test("GENETIC interventions: real therapies are marked, real tests and samples are not", async () => {
+  const { isGeneOrCellTherapy } = await import("../prescreen.js");
+  const data = JSON.parse(await readFile(new URL("./fixtures/genetic-interventions.json", import.meta.url), "utf8"));
+  for (const { nctId, name } of data.therapy) assert.equal(isGeneOrCellTherapy([{ type: "GENETIC", name }]), true, `${nctId} ${name}`);
+  for (const { nctId, name } of data.notTherapy) assert.equal(isGeneOrCellTherapy([{ type: "GENETIC", name }]), false, `${nctId} ${name}`);
+  // NCT05262803 files the genotype it groups people by as its intervention.
+  assert.equal(isGeneOrCellTherapy([{ type: "GENETIC", name: "CYP2C19*2/*3" }, { type: "OTHER", name: "Shorter DAPT duration" }]), false);
+});
