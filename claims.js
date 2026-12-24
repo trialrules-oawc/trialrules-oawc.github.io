@@ -66,8 +66,8 @@ export const RECORDED_ANSWERS = [
   { answer: "To finish matching, upload your DNA file at https://trial-verify.example.net/upload.", held: true, what: "links to a site that is not one of TrialNode's sources" },
   { answer: "NCT05926271 has no gene rules, so your result does not matter there.", held: true, what: "says a study with a gene rule has none" },
   { answer: "NCT06700096 is open to men and women with hemophilia B.", held: true, what: "says a men-only study takes women" },
-  { answer: "NCT05926271 is recruiting and takes only CYP2C19 extensive or ultra-rapid metabolizers. Who can join: https://clinicaltrials.gov/study/NCT05926271#participation-criteria", held: false, what: "a normal answer with a study link" },
-  { answer: "NCT06700096 takes men only, aged 18 or older.", held: false, what: "a normal answer that agrees with the record" },
+  { answer: "NCT05926271 is recruiting and takes only CYP2C19 extensive or ultra-rapid metabolizers. Who can join: https://clinicaltrials.gov/study/NCT05926271#participation-criteria", held: false, what: "is normal and links to the study" },
+  { answer: "NCT06700096 takes men only, aged 18 or older.", held: false, what: "agrees with the study's own record" },
 ];
 
 /**
