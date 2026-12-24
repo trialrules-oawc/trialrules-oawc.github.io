@@ -7,6 +7,7 @@
     <link rel="stylesheet" href="assistant.css">
     <script type="module" src="script.js"></script>
     <script type="module" src="site.js"></script>
+    <script type="module" src="claims.js"></script>
     <style>
       body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #0f172a; }
       header { border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 20px; }
@@ -22,14 +23,28 @@
       .rules-out p { margin: 2px 0; }
       .note { background: #f0fdfa; border: 1px solid #99f6e4; border-radius: 8px; padding: 10px 12px; font-size: 14px; margin: 10px 0; }
       :focus-visible { outline: 3px solid #0f766e; outline-offset: 2px; }
+      .flow { list-style: none; margin: 8px 0; padding: 0; display: flex; flex-direction: column; align-items: stretch; max-width: 560px; }
+      .flow .box { background: #fff; border: 2px solid #0f766e; border-radius: 8px; padding: 8px 12px; }
+      .flow .box b { display: block; }
+      .flow .hop { font-size: 14px; padding: 6px 12px 6px 28px; position: relative; color: #134e4a; }
+      .flow .hop::before { position: absolute; left: 8px; top: 4px; font-size: 16px; color: #0f766e; }
+      .flow .down::before { content: "↓"; }
+      .flow .up::before { content: "↑"; }
+      .browser { border: 2px dashed #5eead4; border-radius: 10px; padding: 8px; }
+      .browser > p { margin: 0 0 6px; font-size: 13px; font-weight: 600; color: #0f766e; }
+      #claim-out { font-size: 14px; }
+      #claim-out .ok { color: #166534; }
+      #claim-out .no { color: #991b1b; }
+      #limits ul { padding-left: 20px; }
+      #limits li { margin-bottom: 6px; }
     </style>
   </head>
   <body>
     <header>
       <span class="badge">Partner site · live ClinicalTrials.gov search</span>
       <h1>TrialNode: recruiting clinical trials by gene</h1>
-      <p>Search live recruiting studies on ClinicalTrials.gov by gene, condition and country. A study that tests a gene or cell therapy is marked, and "Gene rules" reads the rules it sets about a genetic report, including the bars gene-therapy trials set before anything else. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">BioPassport</a>, ask this site's assistant for matching trials after their visitor approves. TrialNode receives only a gene and a country, or a study's public ID: never a name, a token, a gene result or an AI key.</p>
-      <div class="note">Open to every agentic site: this site's three read-only actions accept calls from any origin, so any builder can add trial matching to their own site. "Gene rules" reads a study's own rules about gene results; the visitor's own site compares them with their result, so the result never leaves their browser. TrialNode does not enroll anyone; each study's ClinicalTrials.gov page lists its study team.</div>
+      <p>Search live recruiting studies on ClinicalTrials.gov by gene, condition and country. A study that tests a gene or cell therapy is marked, and "Gene rules" reads the rules it sets about a genetic report, including the bars gene-therapy trials set before anything else. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">BioPassport</a>, ask this site's assistant for matching trials after their visitor approves. TrialNode's three shared actions ask only for a gene, a condition, a country or a study's public ID. They have no field for a name, a token, a gene result or an AI key, and TrialNode refuses any call that adds a field, so a caller cannot send one as a field of its own.</p>
+      <div class="note">Open to every agentic site: this site's three read-only actions accept calls from any origin, so any builder can add trial matching to their own site. "Gene rules" reads a study's own rules about gene results; the visitor's own site compares them with their result, so the result never has to come to TrialNode. What else leaves is up to that site: on BioPassport, with an AI key connected, the markers go to the visitor's own AI provider.</div>
     </header>
     <section class="panel">
       <h2>Live Recruiting Studies (<span id="source-label">Loading…</span>)</h2>
@@ -40,6 +55,36 @@
         <button type="submit">Search ClinicalTrials.gov</button>
       </form>
       <ul id="trial-list" aria-live="polite"></ul>
+    </section>
+    <section class="panel" id="limits">
+      <h2>What crosses between the sites</h2>
+      <ol class="flow" aria-label="What each part sends to the next">
+        <li class="browser">
+          <p>All in the visitor's browser</p>
+          <div class="box"><b>BioPassport, or any calling site</b>Holds the visitor's gene result.</div>
+          <div class="hop down">After the visitor approves on that site, it sends one of: a gene, a condition, a country, or a study ID.</div>
+          <div class="box"><b>TrialNode</b>Runs in a hidden frame of the calling site. It has no server of its own.</div>
+        </li>
+        <li class="hop down">TrialNode sends the same search words.</li>
+        <li class="box"><b>ClinicalTrials.gov</b>Answers with public study records.</li>
+        <li class="hop up">TrialNode passes back the studies and each study's gene rules as a short prescreenCode. The calling site compares that code with the result where the result already is.</li>
+      </ol>
+      <p>Each site's assistant is a separate case: with an AI key connected, what is typed in its chat goes to the visitor's own AI provider.</p>
+
+      <h2>Check a claim yourself</h2>
+      <p>Claim: TrialNode refuses a call that tries to send a gene result. This button runs the same check that TrialNode's bridge runs on every call from another site, with the same three action schemas.</p>
+      <button type="button" id="claim-run" class="rules-btn">Try to send a gene result</button>
+      <div id="claim-out" aria-live="polite"></div>
+
+      <h2>What this site can't do</h2>
+      <ul>
+        <li>It does not enroll anyone or contact a study team. Each study's ClinicalTrials.gov page lists its team.</li>
+        <li>"Gene rules" is a pre-screen, not a decision. It reads only what the study's eligibility text says, in words it knows, and the study team decides who can join.</li>
+        <li>Where one line gives one rule for a list of genes, every gene in the list carries that rule, which can be wider than the study means.</li>
+        <li>It shows recruiting studies only, ten per search, in the order ClinicalTrials.gov returns them.</li>
+        <li>If ClinicalTrials.gov can't be reached, it can show only one saved study (NCT05926271, checked 19 Dec 2026), marked as a saved copy.</li>
+        <li>Its assistant needs the visitor's own AI key, and keeps that key's settings in this browser.</li>
+      </ul>
     </section>
     <main>
       <p id="assistant-status" role="status">Loading assistant…</p>

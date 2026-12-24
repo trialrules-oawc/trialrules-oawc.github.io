@@ -7,7 +7,7 @@ TrialNode is an agentic website that searches **live recruiting clinical trials 
 
 ## What it does
 - Searches the ClinicalTrials.gov v2 API from the visitor's browser, recruiting studies only.
-- Receives only a gene symbol and a country. Caller input is trimmed and filtered, and every study title is escaped before it is shown.
+- Its three shared actions ask only for a gene, a condition, a country or a study's public ID, and refuse any call that adds a field. Caller input is trimmed and filtered, and every study title is escaped before it is shown.
 - If the live search fails, it shows one saved study (NCT05926271, checked 19 Dec 2026) labelled as a saved copy.
 
 ## Open to any site
