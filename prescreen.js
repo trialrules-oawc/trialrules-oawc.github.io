@@ -326,12 +326,21 @@ export function prescreenCode(nctId, rules, therapyNotes = []) {
 // ClinicalTrials.gov files a gene or cell therapy under the intervention type GENETIC,
 // but studies also file a genetic test there, such as "CYP2C19 Genotype Guided DAPT".
 // So a GENETIC intervention counts as a gene or cell therapy only where its own name does
-// not say it is a test or a genotype-guided choice. Read from the study record, never
-// guessed from the title.
+// not say it is a test or a genotype-guided choice.
+// Some gene therapies are filed as DRUG or BIOLOGICAL instead, such as ELEVIDYS
+// (delandistrogene moxeparvovec). Their nonproprietary names follow the USAN stems: a
+// gene therapy's name ends in -gene and its viral vector in -vec, and a cell therapy's
+// name ends in -cel. So an intervention of any type whose name or other names use those
+// stems, or say gene or cell therapy outright, counts too.
+// All of this is read from the study record, never guessed from the title.
 const GENETIC_TEST = /genotyp|genetic test|\btest(?:s|ing)?\b|guided|pharmacogen|screening|sequencing|\bpanel\b/i;
+const THERAPY_NAME = /\b[a-z]{5,}vec\b|\b[a-z]{5,}gene\s+[a-z]+\b|\b[a-z]{6,}cel\b|\bgene (?:therapy|transfer)\b|\bcell therapy\b|\bCAR[- ]?T\b/i;
 export function isGeneOrCellTherapy(interventions = []) {
-  return interventions.some((i) => i?.type === "GENETIC" &&
-    !GENETIC_TEST.test([i.name, ...(i.otherNames || [])].filter(Boolean).join(" ")));
+  return interventions.some((i) => {
+    const names = [i?.name, ...(i?.otherNames || [])].filter(Boolean).join(" ");
+    if (i?.type === "GENETIC" && !GENETIC_TEST.test(names)) return true;
+    return THERAPY_NAME.test(names) && !GENETIC_TEST.test(names);
+  });
 }
 
 export function readStudy(study) {

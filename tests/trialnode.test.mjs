@@ -246,3 +246,18 @@ test("a genetic test filed as GENETIC is not marked as a gene or cell therapy", 
   assert.equal(isGeneOrCellTherapy([{ type: "GENETIC", name: "SRP-9001" }]), true);
   assert.equal(isGeneOrCellTherapy([{ type: "DRUG", name: "Clopidogrel" }]), false);
 });
+
+test("a gene or cell therapy filed as a drug is marked by its USAN name", async () => {
+  const { isGeneOrCellTherapy } = await import("../prescreen.js");
+  // NCT07542314 files ELEVIDYS as a DRUG (ClinicalTrials.gov, read 24 Dec 2026).
+  assert.equal(isGeneOrCellTherapy([{ type: "DRUG", name: "ELEVIDYS", otherNames: ["Delandistrogene moxeparvovec-rokl", "SRP-9001"] }, { type: "DRUG", name: "Sirolimus" }]), true);
+  assert.equal(isGeneOrCellTherapy([{ type: "BIOLOGICAL", name: "Tisagenlecleucel" }]), true);
+  assert.equal(isGeneOrCellTherapy([{ type: "BIOLOGICAL", name: "Onasemnogene abeparvovec" }]), true);
+  // Ordinary drugs and an oncogene panel are not.
+  for (const name of ["Glucocorticoids", "Antibiotics", "Aspirin", "Ticagrelor", "Placebo", "Excel spreadsheet"]) {
+    assert.equal(isGeneOrCellTherapy([{ type: "DRUG", name }]), false, name);
+  }
+  assert.equal(isGeneOrCellTherapy([{ type: "DIAGNOSTIC_TEST", name: "Oncogene panel sequencing" }]), false);
+  // A code name alone, filed as a drug, is not enough, as the page says.
+  assert.equal(isGeneOrCellTherapy([{ type: "DRUG", name: "ABC-123" }]), false);
+});
