@@ -238,3 +238,11 @@ test("the page's claim check refuses a gene result and accepts a plain search", 
   assert.equal(tryCall("search_trials", { gene: "CYP2C19", location: "Netherlands" }).accepted, true);
   assert.equal(tryCall("get_prescreen_rules", { nctId: "NCT05926271", genotype: "*2/*2" }).accepted, false);
 });
+
+test("a genetic test filed as GENETIC is not marked as a gene or cell therapy", async () => {
+  const { isGeneOrCellTherapy } = await import("../prescreen.js");
+  // NCT06943586 files its CYP2C19 test this way (ClinicalTrials.gov, read 24 Dec 2026).
+  assert.equal(isGeneOrCellTherapy([{ type: "GENETIC", name: "CYP2C19 Genotype Guided DAPT (dual antiplatelet therapy)", otherNames: ["genotype guided antiplatelet treatment"] }]), false);
+  assert.equal(isGeneOrCellTherapy([{ type: "GENETIC", name: "SRP-9001" }]), true);
+  assert.equal(isGeneOrCellTherapy([{ type: "DRUG", name: "Clopidogrel" }]), false);
+});

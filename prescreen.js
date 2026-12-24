@@ -323,6 +323,17 @@ export function prescreenCode(nctId, rules, therapyNotes = []) {
   return [nctId, ...parts].join(" ");
 }
 
+// ClinicalTrials.gov files a gene or cell therapy under the intervention type GENETIC,
+// but studies also file a genetic test there, such as "CYP2C19 Genotype Guided DAPT".
+// So a GENETIC intervention counts as a gene or cell therapy only where its own name does
+// not say it is a test or a genotype-guided choice. Read from the study record, never
+// guessed from the title.
+const GENETIC_TEST = /genotyp|genetic test|\btest(?:s|ing)?\b|guided|pharmacogen|screening|sequencing|\bpanel\b/i;
+export function isGeneOrCellTherapy(interventions = []) {
+  return interventions.some((i) => i?.type === "GENETIC" &&
+    !GENETIC_TEST.test([i.name, ...(i.otherNames || [])].filter(Boolean).join(" ")));
+}
+
 export function readStudy(study) {
   const p = study?.protocolSection || {};
   const id = p.identificationModule?.nctId || "";
@@ -339,9 +350,7 @@ export function readStudy(study) {
     geneticRules: rules,
     otherGeneMentions: otherMentions,
     therapyNotes,
-    // ClinicalTrials.gov's own word for a gene or cell therapy is the intervention type
-    // GENETIC. This is read from the study record, never guessed from the title.
-    isGeneTherapy: interventions.some((i) => i.type === "GENETIC"),
+    isGeneTherapy: isGeneOrCellTherapy(interventions),
     prescreenCode: prescreenCode(id, rules, therapyNotes),
     hasGeneticRule: rules.length > 0,
     hasPhenotypeRule: rules.some((r) => r.kind === "phenotype"),
