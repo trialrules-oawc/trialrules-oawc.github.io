@@ -85,4 +85,16 @@ jobs:
         with:
           node-version: 22
       - name: Run the site's tests
-        run: node --test --test-force-exit tests/*.test.mjs
+        # No --test-force-exit: it can end the run before every test has run and still
+        # report a pass. Instead the step fails if fewer tests ran than are written.
+        shell: bash
+        run: |
+          set -o pipefail
+          node --test tests/*.test.mjs | tee test-output.txt
+          written=$(grep -hcE '^\s*(test|it)\(' tests/*.test.mjs | awk '{s+=$1} END {print s}')
+          ran=$(grep -E '^# tests [0-9]+' test-output.txt | tail -1 | awk '{print $3}')
+          echo "Tests written: $written. Tests run: $ran."
+          if [ -z "$ran" ] || [ "$ran" -lt "$written" ]; then
+            echo "Fewer tests ran than are written, so this run does not count as a pass."
+            exit 1
+          fi

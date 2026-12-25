@@ -1,6 +1,6 @@
 // TrialRules' search and what a calling site's agent gets. No network, no model:
 // fetch is replaced with a recorded ClinicalTrials.gov answer or a failure.
-// Run: node --test --test-force-exit tests/trialnode.test.mjs
+// Run: node --test tests/trialnode.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";

@@ -1,6 +1,6 @@
 // How the gene-rule reader reads the ways trials word a rule, and the shape of every
 // code it makes. No network: each input is criteria text.
-// Run: node --test --test-force-exit tests/reader.test.mjs
+// Run: node --test tests/reader.test.mjs
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import test from "node:test";
