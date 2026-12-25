@@ -5,7 +5,7 @@ class BridgeActions {
   static registerActions(actions) {
     actions.register({
       name: "get_site_state",
-      description: "Read TrialNode's default search: recruiting CYP2C19 studies worldwide, live from ClinicalTrials.gov.",
+      description: "Read TrialRules' default search: recruiting CYP2C19 studies worldwide, live from ClinicalTrials.gov.",
       effect: "read",
       availability: "bridge",
       callerOrigins: ["*"],

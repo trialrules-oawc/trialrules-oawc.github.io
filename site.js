@@ -16,7 +16,7 @@ export class AssistantMount {
   static GREETING = "I can search live recruiting clinical trials on ClinicalTrials.gov by gene symbol and country or region.";
 
   /**
-   * TrialNode declares only read actions, so no irreversible confirmation dialogs are needed.
+   * TrialRules declares only read actions, so no irreversible confirmation dialogs are needed.
    */
   static DIALOGS = {};
 

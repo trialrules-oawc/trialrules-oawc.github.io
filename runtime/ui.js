@@ -670,7 +670,7 @@ export function mountApp(root, { engine, trace, manifest, connect = null }) {
       turnStatusController.finalAnswerStarted();
       let clean = visibleText(result.text);
       let presentation = result.presentation;
-      // TrialNode addition to the runtime: the page may check the answer before it is
+      // TrialRules addition to the runtime: the page may check the answer before it is
       // shown. Set engine.onAnswerText to a function that takes the text and the widgets
       // and returns {text, presentation} to show. This is the only place an answer is
       // rendered, so a held-back answer has no second path to the screen.

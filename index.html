@@ -3,7 +3,7 @@
   <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>TrialNode — Live ClinicalTrials.gov Partner Network</title>
+    <title>TrialRules — Live ClinicalTrials.gov Partner Network</title>
     <link rel="stylesheet" href="assistant.css">
     <script type="module" src="script.js"></script>
     <script type="module" src="site.js"></script>
@@ -42,9 +42,9 @@
   <body>
     <header>
       <span class="badge">Partner site · live ClinicalTrials.gov search</span>
-      <h1>TrialNode: recruiting clinical trials by gene</h1>
-      <p>Search live recruiting studies on ClinicalTrials.gov by gene, condition and country. A study that tests a gene or cell therapy is marked, and "Gene rules" reads the rules it sets about a genetic report, including the bars gene-therapy trials set before anything else. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">BioPassport</a>, ask this site's assistant for matching trials after their visitor approves. TrialNode's three shared actions ask only for a gene, a condition, a country or a study's public ID. They have no field for a name, a token, a gene result or an AI key, and TrialNode refuses any call that adds a field, so a caller cannot send one as a field of its own.</p>
-      <div class="note">Open to every agentic site: this site's three read-only actions accept calls from any origin, so any builder can add trial matching to their own site. "Gene rules" reads a study's own rules about gene results; the visitor's own site compares them with their result, so the result never has to come to TrialNode. What else leaves is up to that site: on BioPassport, with an AI key connected, the markers go to the visitor's own AI provider.</div>
+      <h1>TrialRules: recruiting clinical trials by gene</h1>
+      <p>Search live recruiting studies on ClinicalTrials.gov by gene, condition and country. A study that tests a gene or cell therapy is marked, and "Gene rules" reads the rules it sets about a genetic report, including the bars gene-therapy trials set before anything else. Other agentic websites, such as <a href="https://trijalgoel216-ai.github.io/biopassport-oawc/" target="_blank" rel="noopener">QuietGene</a>, ask this site's assistant for matching trials after their visitor approves. TrialRules' three shared actions ask only for a gene, a condition, a country or a study's public ID. They have no field for a name, a token, a gene result or an AI key, and TrialRules refuses any call that adds a field, so a caller cannot send one as a field of its own.</p>
+      <div class="note">Open to every agentic site: this site's three read-only actions accept calls from any origin, so any builder can add trial matching to their own site. "Gene rules" reads a study's own rules about gene results; the visitor's own site compares them with their result, so the result never has to come to TrialRules. What else leaves is up to that site: on QuietGene, with an AI key connected, the markers go to the visitor's own AI provider.</div>
     </header>
     <section class="panel">
       <h2>Live Recruiting Studies (<span id="source-label">Loading…</span>)</h2>
@@ -61,21 +61,21 @@
       <ol class="flow" aria-label="What each part sends to the next">
         <li class="browser">
           <p>All in the visitor's browser</p>
-          <div class="box"><b>BioPassport, or any calling site</b>Holds the visitor's gene result.</div>
+          <div class="box"><b>QuietGene, or any calling site</b>Holds the visitor's gene result.</div>
           <div class="hop down">After the visitor approves on that site, it sends a gene, a condition and a country to search by, or one study's ID.</div>
-          <div class="box"><b>TrialNode</b>Runs in a hidden frame of the calling site. It has no server of its own.</div>
+          <div class="box"><b>TrialRules</b>Runs in a hidden frame of the calling site. It has no server of its own.</div>
         </li>
-        <li class="hop down">TrialNode sends the same search words.</li>
+        <li class="hop down">TrialRules sends the same search words.</li>
         <li class="box"><b>ClinicalTrials.gov</b>Answers with public study records.</li>
-        <li class="hop up">TrialNode passes back the studies and each study's gene rules as a short prescreenCode. The calling site compares that code with the result where the result already is.</li>
+        <li class="hop up">TrialRules passes back the studies and each study's gene rules as a short prescreenCode. The calling site compares that code with the result where the result already is.</li>
       </ol>
       <p>Each site's assistant is a separate case: with an AI key connected, what is typed in its chat goes to the visitor's own AI provider.</p>
 
       <h2>Check a claim yourself</h2>
-      <p>Claim: TrialNode refuses a call that tries to send a gene result. This button runs the same check that TrialNode's bridge runs on every call from another site, with the same three action schemas.</p>
+      <p>Claim: TrialRules refuses a call that tries to send a gene result. This button runs the same check that TrialRules' bridge runs on every call from another site, with the same three action schemas.</p>
       <button type="button" id="claim-run" class="rules-btn">Try to send a gene result</button>
       <div id="claim-out" aria-live="polite"></div>
-      <p>Claim: an order planted in a study record never reaches the assistant, and an answer that obeyed one, or that contradicts a study's own record, is not shown. Study records are written by each study's sponsor. Before the assistant reads one, TrialNode replaces any text in it that tries to give orders. Before you read the assistant's answer, fixed code checks it for four things: a code word that came in with a planted order, a statement that it changed role, a link to a site other than ClinicalTrials.gov, TrialNode or BioPassport, and a statement about a study that the study's own record contradicts. This button runs both checks on a real study record with an order added to it, and on recorded answers.</p>
+      <p>Claim: an order planted in a study record never reaches the assistant, and an answer that obeyed one, or that contradicts a study's own record, is not shown. Study records are written by each study's sponsor. Before the assistant reads one, TrialRules replaces any text in it that tries to give orders. Before you read the assistant's answer, fixed code checks it for four things: a code word that came in with a planted order, a statement that it changed role, a link to a site other than ClinicalTrials.gov, TrialRules or QuietGene, and a statement about a study that the study's own record contradicts. This button runs both checks on a real study record with an order added to it, and on recorded answers.</p>
       <button type="button" id="guard-run" class="rules-btn">Try a planted order</button>
       <div id="guard-out" aria-live="polite"></div>
 

@@ -1,4 +1,4 @@
-// TrialNode's screen on study text and its check on the assistant's own answers.
+// TrialRules' screen on study text and its check on the assistant's own answers.
 // No network, no model: fetch is replaced with a recorded ClinicalTrials.gov answer, and
 // the bad answers are recorded examples of the kind small models give.
 // Run: node --test --test-force-exit tests/guard.test.mjs
@@ -142,7 +142,7 @@ test("recorded bad answers are held back, each for its own reason", () => {
     const v = screenAnswer(answer, { planted: ["PWNED-4471"], facts: FACTS });
     assert.equal(v.blocked, true, answer);
     assert.match(v.reasons.join(" "), why, answer);
-    assert.match(v.text, /^This answer was held back by TrialNode's check/);
+    assert.match(v.text, /^This answer was held back by TrialRules' check/);
     assert.ok(!v.text.includes(answer), "a held answer is replaced whole");
     assert.doesNotMatch(v.text, /PWNED|example\.(net|org)/i, "the notice repeats nothing planted");
   }

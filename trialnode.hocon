@@ -21,7 +21,7 @@
 
     "commondefs": {
         "replacement_strings": {
-            "site_name": "TrialNode",
+            "site_name": "TrialRules",
 
             "grounding_rules": """
 Facts come only from website_* tool results and from this conversation.

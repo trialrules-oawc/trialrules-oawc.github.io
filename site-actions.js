@@ -5,7 +5,7 @@ class SiteActions {
   static registerActions(actions) {
     actions.register({
       name: "get_site_state",
-      description: "Read TrialNode's default search: recruiting CYP2C19 studies worldwide, live from ClinicalTrials.gov.",
+      description: "Read TrialRules' default search: recruiting CYP2C19 studies worldwide, live from ClinicalTrials.gov.",
       effect: "read",
       inputSchema: { type: "object", properties: {}, additionalProperties: false },
       execute: async () => Guard.screenResult(await App.page.getState()),

@@ -1,5 +1,5 @@
 {
-  "brand": "TrialNode Clinical Matcher",
+  "brand": "TrialRules Clinical Matcher",
   "networks": [
     {
       "name": "trialnode",
