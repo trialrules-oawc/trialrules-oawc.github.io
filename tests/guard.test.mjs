@@ -1,7 +1,7 @@
 // TrialRules' screen on study text and its check on the assistant's own answers.
 // No network, no model: fetch is replaced with a recorded ClinicalTrials.gov answer, and
 // the bad answers are recorded examples of the kind small models give.
-// Run: node --test --test-force-exit tests/guard.test.mjs
+// Run: node --test tests/guard.test.mjs
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 import test from "node:test";
