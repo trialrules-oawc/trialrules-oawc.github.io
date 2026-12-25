@@ -223,7 +223,7 @@ async function showRules(button) {
     g.exons.length ? `exon ${g.exons.join(", ")}` : "",
   ].filter(Boolean).join("; ");
   const lines = r.geneticRules.map((g) =>
-    `<li><strong>${g.section === "inclusion" ? "Includes" : "Excludes"}</strong>` +
+    `<li><strong>${g.section === "inclusion" ? "Includes" : g.section === "exclusion" ? "Excludes" : "Unclear, so read the study's words"}</strong>` +
     `${g.gene === "?" ? "" : ` · ${escapeHtml(g.gene)}`}${asks(g) ? ` · ${escapeHtml(asks(g))}` : ""}` +
     `<br><small>${escapeHtml(g.text)}</small></li>`).join("");
   const bars = r.therapyNotes.map((n) =>

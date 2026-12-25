@@ -71,40 +71,56 @@ const NOT_GENES = new Set([
 // Words that make a line a rule about a gene RESULT, not about drugs that act on a gene.
 const RESULT_WORDS = /metaboli[sz]er|function|genotype|carrier|allele|variant|mutation|deletion|duplication|pathogenic|deleterious|\*\d+/i;
 
-// Phenotype words, as trials write them, mapped to CPIC's current terms.
+// Phenotype words, as trials write them, mapped to CPIC's current terms. A word counts
+// only inside a phrase that ends in what it describes ("poor or intermediate
+// metabolizer", "decreased function"), because the same words describe other things in
+// trial text: "a rapid point-of-care test", "normal liver function".
 // "Extensive" is the pre-2017 word for normal; in that older naming, "ultra-rapid"
 // also covered *17 carriers that CPIC now calls rapid.
-function phenotypesIn(line) {
-  const text = line.toLowerCase();
-  const out = new Set();
-  const oldNaming = /extensive/.test(text);
-  if (/ultra[- ]?rapid/.test(text)) {
-    out.add("ultrarapid");
-    if (oldNaming) out.add("rapid");
+const PHENO_WORD = "(?:ultra[- ]?rapid|rapid|extensive|normal|intermediate|poor|decreased|reduced|increased)";
+const PHENO_JOIN = "(?:\\s*(?:,|/|\\band/or\\b|\\bor\\b|\\band\\b)\\s*)+";
+// "Poor CYP2C9 metabolizer" puts the gene inside the phrase, so one gene-like word (it
+// carries a digit) may stand before the word the phrase ends in.
+const PHENO_PHRASE = new RegExp(
+  `\\b${PHENO_WORD}(?:${PHENO_JOIN}${PHENO_WORD})*\\s*(?:\\([a-z -]+\\)\\s*)?(?:[a-z]+\\d[a-z0-9-]*\\s+)?[- ]?` +
+  "(metaboli[sz](?:ers?|ing|ation)|function|activity|phenotypes?)\\b", "gi");
+
+function phenotypePhrases(line) {
+  const out = [];
+  for (const m of line.matchAll(PHENO_PHRASE)) {
+    const text = m[0].toLowerCase();
+    const isFunction = /function|activity/.test(m[1].toLowerCase());
+    const terms = new Set();
+    const oldNaming = /extensive/.test(text);
+    if (/ultra[- ]?rapid/.test(text)) {
+      terms.add("ultrarapid");
+      if (oldNaming) terms.add("rapid");
+    }
+    if (/\brapid\b/.test(text.replace(/ultra[- ]?rapid/g, " "))) terms.add("rapid");
+    if (/\bextensive\b|\bnormal\b/.test(text)) terms.add("normal");
+    if (/\bintermediate\b/.test(text)) terms.add("intermediate");
+    if (/\bpoor\b/.test(text)) terms.add("poor");
+    if (isFunction && /\bdecreased\b|\breduced\b/.test(text)) terms.add("decreased function");
+    if (isFunction && /\bincreased\b/.test(text)) terms.add("increased function");
+    if (terms.size) out.push({ terms: [...terms], at: m.index, end: m.index + m[0].length });
   }
-  const withoutUltra = text.replace(/ultra[- ]?rapid/g, " ");
-  if (/\brapid\b/.test(withoutUltra)) out.add("rapid");
-  if (/\bextensive\b|\bnormal\b/.test(text)) out.add("normal");
-  if (/\bintermediate\b/.test(text)) out.add("intermediate");
-  if (/\bpoor\b/.test(text)) out.add("poor");
-  if (/\bdecreased function\b|\breduced function\b/.test(text)) out.add("decreased function");
-  if (/\bincreased function\b/.test(text)) out.add("increased function");
-  if (/\bloss[- ]of[- ]function\b/.test(text) && /carrier|allele/.test(text)) {
-    // A loss-of-function carrier is an intermediate or poor metabolizer in CPIC terms.
-    out.add("intermediate");
-    out.add("poor");
-  }
-  return [...out];
+  // A loss-of-function carrier is an intermediate or poor metabolizer in CPIC terms.
+  const lof = /\bloss[- ]of[- ]function\b/i.exec(line);
+  if (lof && /carrier|allele/i.test(line)) out.push({ terms: ["intermediate", "poor"], at: lof.index, end: lof.index + lof[0].length });
+  return out;
 }
 
 // What a genetic report has to say, in the words trials use for it. Only what the line
 // states is returned: "pathogenic" is never read into a line that only says "mutation".
-function variantStatusIn(line) {
+// "Two pathogenic variants" and "both copies" mean biallelic only where the line names
+// one gene, because "two variants in BRCA1 or BRCA2" is not.
+function variantStatusIn(line, geneCount = 1) {
   const text = line.toLowerCase();
   const out = new Set();
   if (/\bpathogenic\b|\bdeleterious\b/.test(text)) out.add("pathogenic");
   if (/\bbenign\b/.test(text)) out.add("benign");
   if (/\bbiallelic\b|\bhomozygous\b|\bcompound heterozygous\b|\btwo \(biallelic\)|\bat least two\b[^.]{0,30}\bvariants?\b/.test(text)) out.add("biallelic");
+  if (geneCount === 1 && (/\b(?:two|2)\s+(?:[a-z-]+\s+){0,3}(?:variants|mutations|alleles)\b/.test(text) || /\bboth (?:copies|alleles|chromosomes)\b/.test(text))) out.add("biallelic");
   if (/\bheterozygous\b/.test(text.replace(/compound heterozygous/g, " ")) || /\bmonoallelic\b/.test(text)) out.add("heterozygous");
   if (/\bgermline\b|\binherited\b/.test(text)) out.add("germline");
   if (/\bsomatic\b/.test(text)) out.add("somatic");
@@ -127,24 +143,51 @@ function needsReport(line) {
   return /\bmolecular genetic diagnosis\b|\bgenetic confirmation\b|\bgenetic test(?:ing)?\b|\bgenetic report\b|\bdocumented\b|\bdocumentation of\b|\bCLIA-certified\b|\bconfirm(?:ed|ing|s)\b/i.test(line);
 }
 
-// Exons a line names, as ranges: "exons 1 to 11, exons 42 to 45" and "exons 8 and/or 9".
+// Exons a line names, as ranges. Only "to", "through" and a dash make a range; a list
+// joined by commas, "and" or "or" is a list: "exons 45 or 53" is two exons, not 45 to 53,
+// and "exons 45, 51 and 53" is three. Neighbouring exons are written as one range, so
+// "exons 8 and/or 9" stays 8-9.
 function exonsIn(line) {
-  const out = [];
-  const re = /\bexons?\s+(\d+)\s*(?:(?:to|through|-|–|and\/or|and|or)\s*(\d+))?/gi;
-  for (const m of line.matchAll(re)) {
-    const from = Number(m[1]);
-    const to = m[2] ? Number(m[2]) : from;
-    out.push(to >= from ? `${from}-${to}` : `${to}-${from}`);
+  const numbers = new Set();
+  const ranges = [];
+  const NUM = "(\\d{1,3})(?:\\s*(?:to|through|thru|-|–)\\s*(\\d{1,3}))?";
+  const list = new RegExp(`\\bexons?\\s+${NUM}((?:\\s*(?:,|\\band/or\\b|\\bor\\b|\\band\\b)\\s*(?:exons?\\s+)?\\d{1,3}(?:\\s*(?:to|through|thru|-|–)\\s*\\d{1,3})?)*)`, "gi");
+  for (const m of line.matchAll(list)) {
+    const items = [`${m[1]}${m[2] ? `-${m[2]}` : ""}`];
+    for (const more of (m[3] || "").matchAll(new RegExp(NUM, "g"))) items.push(`${more[1]}${more[2] ? `-${more[2]}` : ""}`);
+    for (const item of items) {
+      const [a, b] = item.split("-").map(Number);
+      if (b === undefined || Number.isNaN(b)) numbers.add(a);
+      else ranges.push(a <= b ? [a, b] : [b, a]);
+    }
   }
-  return [...new Set(out)];
+  // Single exons next to each other join into one range.
+  const singles = [...numbers].sort((x, y) => x - y);
+  for (let i = 0; i < singles.length; i += 1) {
+    let j = i;
+    while (j + 1 < singles.length && singles[j + 1] === singles[j] + 1) j += 1;
+    ranges.push([singles[i], singles[j]]);
+    i = j;
+  }
+  return [...new Set(ranges.map(([a, b]) => `${a}-${b}`))];
 }
 
 // Bars that decide entry to a newer-therapy trial before any gene result does.
 const THERAPY_BARS = [
   {
     kind: "a gene therapy already received",
-    test: (t) => /\bgene (?:therapy|therapies|transfer|transfer drug)\b/.test(t) &&
-      /\bprior\b|\bprevious\b|\bpreviously\b|\bhistory of\b|\balready\b|\bcurrent or prior\b/.test(t),
+    // "Prior to gene therapy dosing" is about timing, not history, so it is dropped
+    // first. In an inclusion line the bar needs words that say the person must NOT have
+    // had one ("naive to gene therapy", "no prior gene therapy"), because an inclusion
+    // line that says "received gene therapy previously" asks for the opposite.
+    test: (t, ctx = {}) => {
+      const s = t.replace(/\b(?:prior to|before|ahead of|in preparation for)\s+(?:the\s+|any\s+|study\s+)?(?:[a-z-]+\s+){0,2}?gene (?:therapy|therapies|transfer)\b(?:\s+(?:administration|dosing|dose|infusion|treatment))?/g, " ");
+      if (!/\bgene (?:therapy|therapies|transfer|transfer drug)\b/.test(s)) return false;
+      const naive = /\bna[iï]ve\b/.test(s);
+      const history = /\bprior\b|\bprevious\b|\bpreviously\b|\bhistory of\b|\balready\b|\bcurrent or prior\b|\breceived\b/.test(s);
+      if (ctx.section === "exclusion") return history;
+      return naive || (history && /\b(?:no|not|never|without)\b/.test(s));
+    },
     means: "People who have had a gene therapy before cannot usually join. Ask the study team if you have had one.",
   },
   {
@@ -160,11 +203,49 @@ const THERAPY_BARS = [
   },
 ];
 
-function splitSections(criteria) {
-  const text = String(criteria || "");
-  const m = /exclusion criteria/i.exec(text);
-  if (!m) return { inclusion: text, exclusion: "" };
-  return { inclusion: text.slice(0, m.index), exclusion: text.slice(m.index) };
+// A section heading at the start of a line: "Exclusion Criteria:", "Key Inclusion
+// Criteria", "Exclusion:", "\<Exclusion Criteria\>". Text that only mentions the words
+// ("meets none of the exclusion criteria below") is not a heading.
+const HEADING = /^\s*(?:\\?<|#+\s*|\*\*)?\s*(?:(?:key|main|major|general|additional|other|specific)\s+)?(inclusion|exclusion)(?:\s+criteria)?(?:\s*\([^)]{0,40}\))?\s*(?:\\?>|\*\*)?\s*(?::\s*(?:\*\*)?\s*(.*))?$/i;
+
+// Each line with the section it sits under: inclusion, exclusion, or unknown when the
+// text has no heading at all, so nothing is guessed about which way the line points.
+// Lines above an exclusion heading, where the text has no inclusion heading, are its
+// inclusion criteria under another name ("Prospective Cohort:"), as registries write them.
+function sectionedLines(criteria) {
+  const all = String(criteria || "").split(/\n+/);
+  const headings = all.map((raw) => { const h = HEADING.exec(raw); return h && raw.trim().length <= 120 ? h[1].toLowerCase() : null; });
+  let section = !headings.includes("inclusion") && headings.includes("exclusion") ? "inclusion" : "unknown";
+  const out = [];
+  for (const raw of all) {
+    const h = HEADING.exec(raw);
+    if (h && raw.trim().length <= 120) {
+      section = h[1].toLowerCase();
+      if (h[2] && h[2].trim()) out.push({ section, raw: h[2] });
+      continue;
+    }
+    out.push({ section, raw });
+  }
+  return out;
+}
+
+// Words a line uses to say it is an exclusion itself: "CYP2C19 poor metabolizers are
+// excluded". They decide the line's way even under an inclusion heading.
+const SAYS_EXCLUDED = /\b(?:(?:are|is|will be|shall be|must be|to be|be)\s+)?(?:excluded|ineligible|not eligible|not allowed|not permitted)\b|\b(?:cannot|can not|may not|will not|must not) (?:participate|enrol|enroll|join|be enrolled|be included)\b/gi;
+// A negation, and what it can turn round when it stands just before it.
+const NEGATION = /\b(?:not|no|non|without|never|neither|nor|none|lacking|lack of|absence of|absent|negative for|free of|other than|except)\b|n['’]t\b/gi;
+const RESULT_TARGET = /\b(?:pathogenic|deleterious|benign|variants?|mutations?|alleles?|carriers?|carrying|genotypes?|loss[- ]of[- ]function|biallelic|heterozygous|homozygous)\b|\*\d/gi;
+
+// Whether a negation stands within a few words before a stated result. Such a line is
+// not read as a rule either way, because "not CYP2C19 poor metabolizers" and "not
+// previously treated CYP2C19 poor metabolizers" look alike to a reader of words.
+function negatedResult(line, phrases) {
+  const targets = [...phrases.map((p) => p.at), ...[...line.matchAll(RESULT_TARGET)].map((m) => m.index)];
+  for (const n of line.matchAll(NEGATION)) {
+    const end = n.index + n[0].length;
+    if (targets.some((t) => t >= n.index && t - end <= 40)) return true;
+  }
+  return false;
 }
 
 function cleanLine(line) {
@@ -178,24 +259,26 @@ function cleanLine(line) {
     .trim();
 }
 
-// Every gene a line names, with where in the line it was named.
+// Every gene a line names, with where in the line its symbol stands.
 function genesIn(line) {
   const hits = [];
   const seen = new Set();
   const push = (raw, at) => {
-    const gene = String(raw).toUpperCase().replace(/^HLA ?/, "HLA-");
-    if (NOT_GENES.has(gene) || !/[A-Z]/.test(gene)) return;
+    const gene = String(raw).toUpperCase().replace(/^HLA[- ]?/, "HLA-");
+    // "variants in the HLA-B gene" can catch "HLA" alone; HLA-B itself is found anyway.
+    if (NOT_GENES.has(gene) || !/[A-Z]/.test(gene) || gene === "HLA-") return;
     const key = `${gene}@${at}`;
     if (seen.has(key)) return;
     seen.add(key);
-    hits.push({ gene, at });
+    hits.push({ gene, at, end: at + String(raw).length });
   };
+  const groupAt = (m) => m.index + m[0].indexOf(m[1]);
   for (const m of line.matchAll(GENE_RE)) push(m[1], m.index);
   for (const m of line.toLowerCase().matchAll(NAME_IN_WORDS_RE)) {
     const symbol = GENE_NAMES_IN_WORDS[m[1]];
     if (symbol) push(symbol, m.index);
   }
-  for (const re of NAMED_GENE_PATTERNS) for (const m of line.matchAll(re)) push(m[1], m.index);
+  for (const re of NAMED_GENE_PATTERNS) for (const m of line.matchAll(re)) push(m[1], groupAt(m));
   for (const m of line.matchAll(GENE_LIST_RE)) {
     const listAt = m.index + m[0].indexOf(m[1]);
     for (const g of genesInList(m[1])) push(g, listAt);
@@ -208,80 +291,102 @@ function genesIn(line) {
   return hits.sort((a, b) => a.at - b.at);
 }
 
-// Where each phenotype's own words sit in the line, for the nearest-gene rule below.
-const PHENOTYPE_WORD = {
-  ultrarapid: "ultra", rapid: "rapid", normal: "normal", intermediate: "intermediate",
-  poor: "poor", "decreased function": "decreased", "increased function": "increased",
-};
+// The genes a phenotype phrase belongs to. It is the gene just before it ("CYP2C19 poor
+// metabolizers"), or the one it names after it ("poor metabolizers of CYP2C19"), with
+// every gene joined to that one in a list ("CYP2C19 or CYP2D6 poor metabolizers").
+function phraseOwners(line, phrase, hits) {
+  const inside = hits.filter((h) => h.at >= phrase.at && h.end <= phrase.end);
+  if (inside.length) return [...new Set(inside.map((h) => h.gene))];
+  const after = new RegExp(`^\\s*(?:of|for|in)\\s+(?:the\\s+)?`, "i").exec(line.slice(phrase.end));
+  if (after) {
+    const next = hits.find((h) => h.at >= phrase.end && h.at <= phrase.end + after[0].length + 1);
+    if (next) return [next.gene];
+  }
+  const before = hits.filter((h) => h.end <= phrase.at);
+  let owner;
+  if (before.length && phrase.at - before[before.length - 1].end <= 60) owner = before[before.length - 1];
+  else owner = hits.reduce((best, h) => (Math.abs(h.at - phrase.at) < Math.abs(best.at - phrase.at) ? h : best), hits[0]);
+  const owners = [owner];
+  let i = hits.indexOf(owner);
+  while (i > 0 && /^\s*(?:,|\/|or|and|and\/or)\s*$/i.test(line.slice(hits[i - 1].end, hits[i].at))) {
+    owners.unshift(hits[i - 1]);
+    i -= 1;
+  }
+  return [...new Set(owners.map((h) => h.gene))];
+}
 
 // The rules about gene results, per section, with the study's own words.
 export function geneticRules(criteria) {
-  const sections = splitSections(criteria);
   const rules = [];
   const otherMentions = [];
   const therapyNotes = [];
-  for (const [section, body] of Object.entries(sections)) {
-    for (const raw of body.split(/\n+/)) {
-      const line = cleanLine(raw);
-      if (!line) continue;
-      const lower = line.toLowerCase();
-      for (const bar of THERAPY_BARS) {
-        if (bar.test(lower)) therapyNotes.push({ kind: bar.kind, section, means: bar.means, text: line.slice(0, 200) });
-      }
-      let hits = genesIn(line);
-      if (!hits.length) {
-        // "DMD patients with any mutations affecting: exons 1 through 17" names exons but
-        // no gene. The exons are kept, under "?", rather than guessed at or dropped.
-        const loose = exonsIn(line);
-        if (!loose.length) continue;
-        rules.push({ gene: "?", section, phenotypes: [], alleles: [], variants: [], exons: loose, kind: "exon", text: line.slice(0, 200) });
-        continue;
-      }
-      const genes = [...new Set(hits.map((h) => h.gene))];
-      const phenotypes = phenotypesIn(line);
-      const alleles = [...new Set(line.match(/\*\d+[A-Z]?/g) || [])];
-      const variants = variantStatusIn(line);
-      const exons = exonsIn(line);
-      const report = needsReport(line);
-      if (!RESULT_WORDS.test(line) || (!phenotypes.length && !alleles.length && !variants.length && !exons.length && !report)) {
-        otherMentions.push({ genes, section, text: line.slice(0, 200) });
-        continue;
-      }
-      // One line can name several genes ("DPYD variants ... UGT1A1 genotyping"). A result
-      // belongs to the gene nearest to the words that state it, not to every gene named.
-      const owner = (needle) => {
-        const at = lower.indexOf(needle);
-        if (at < 0 || hits.length === 1) return hits[0].gene;
-        return hits.reduce((best, h) => (Math.abs(h.at - at) < Math.abs(best.at - at) ? h : best), hits[0]).gene;
-      };
-      const perGene = new Map();
-      const entry = (gene) => {
-        const e = perGene.get(gene) || { phenotypes: new Set(), alleles: new Set(), variants: new Set(), exons: new Set() };
-        perGene.set(gene, e);
-        return e;
-      };
-      for (const p of phenotypes) entry(owner(PHENOTYPE_WORD[p] || p)).phenotypes.add(p);
-      for (const a of alleles) entry(owner(a.toLowerCase())).alleles.add(a);
-      // A variant rule describes the report as a whole, so every gene the line names as a
-      // gene carries it. A list of genes that can cause one disease is read that way too.
-      for (const v of variants) for (const g of genes) entry(g).variants.add(v);
-      for (const x of exons) for (const g of genes) entry(g).exons.add(x);
-      if (report) for (const g of genes) entry(g);
-      for (const [gene, e] of perGene) {
-        rules.push({
-          gene,
-          section,
-          phenotypes: [...e.phenotypes],
-          alleles: [...e.alleles],
-          variants: [...e.variants],
-          exons: [...e.exons],
-          needsReport: report,
-          kind: e.phenotypes.size || e.alleles.size ? "phenotype" : "variant",
-          text: line.slice(0, 200),
-        });
-      }
-      for (const gene of genes) if (!perGene.has(gene)) otherMentions.push({ genes: [gene], section, text: line.slice(0, 200) });
+  for (const { section: heading, raw } of sectionedLines(criteria)) {
+    const line = cleanLine(raw);
+    if (!line) continue;
+    const lower = line.toLowerCase();
+    // Which way the line points: its heading, unless it says "excluded" itself.
+    const exclusionWords = [...line.matchAll(SAYS_EXCLUDED)];
+    const rest = line.replace(SAYS_EXCLUDED, " ");
+    let section = exclusionWords.length ? "exclusion" : heading;
+    const barSection = section === "unknown" ? "inclusion" : section;
+    for (const bar of THERAPY_BARS) {
+      if (bar.test(lower, { section: barSection })) therapyNotes.push({ kind: bar.kind, section: barSection, means: bar.means, text: line.slice(0, 200) });
     }
+    const hits = genesIn(line);
+    if (!hits.length) {
+      // "DMD patients with any mutations affecting: exons 1 through 17" names exons but
+      // no gene. The exons are kept, under "?", rather than guessed at or dropped.
+      const loose = exonsIn(line);
+      if (!loose.length) continue;
+      rules.push({ gene: "?", section: section === "unknown" ? "unclear" : section, phenotypes: [], alleles: [], variants: [], exons: loose, kind: "exon", text: line.slice(0, 200) });
+      continue;
+    }
+    const genes = [...new Set(hits.map((h) => h.gene))];
+    const phrases = phenotypePhrases(line);
+    const phenotypes = [...new Set(phrases.flatMap((p) => p.terms))];
+    const alleles = [...new Set(line.match(/\*\d+(?::\d+)*[A-Z]?/g) || [])];
+    const variants = variantStatusIn(line, genes.length);
+    const exons = exonsIn(line);
+    const report = needsReport(line);
+    if (!RESULT_WORDS.test(line) || (!phenotypes.length && !alleles.length && !variants.length && !exons.length && !report)) {
+      otherMentions.push({ genes, section: heading, text: line.slice(0, 200) });
+      continue;
+    }
+    // A line with no heading above it, or with a negation just before its result, is
+    // kept as a rule the reader could not read for certain, never turned into a guess.
+    if (section === "unknown" || negatedResult(rest, phenotypePhrases(rest))) section = "unclear";
+    const perGene = new Map();
+    const entry = (gene) => {
+      const e = perGene.get(gene) || { phenotypes: new Set(), alleles: new Set(), variants: new Set(), exons: new Set() };
+      perGene.set(gene, e);
+      return e;
+    };
+    for (const p of phrases) for (const g of phraseOwners(line, p, hits)) for (const t of p.terms) entry(g).phenotypes.add(t);
+    // An allele belongs to the gene written nearest to it ("CYP2C19*2").
+    for (const a of alleles) {
+      const at = line.indexOf(a);
+      const owner = hits.reduce((best, h) => (Math.abs(h.end - at) < Math.abs(best.end - at) ? h : best), hits[0]);
+      entry(owner.gene).alleles.add(a);
+    }
+    // A variant rule describes the report as a whole, so every gene the line names as a
+    // gene carries it. A list of genes that can cause one disease is read that way too.
+    for (const v of variants) for (const g of genes) entry(g).variants.add(v);
+    for (const x of exons) for (const g of genes) entry(g).exons.add(x);
+    if (report) for (const g of genes) entry(g);
+    for (const [gene, e] of perGene) {
+      rules.push({
+        gene,
+        section,
+        phenotypes: [...e.phenotypes],
+        alleles: [...e.alleles],
+        variants: [...e.variants],
+        exons: [...e.exons],
+        needsReport: report,
+        kind: e.phenotypes.size || e.alleles.size ? "phenotype" : "variant",
+        text: line.slice(0, 200),
+      });
+    }
+    for (const gene of genes) if (!perGene.has(gene)) otherMentions.push({ genes: [gene], section: heading, text: line.slice(0, 200) });
   }
   const seen = new Set();
   const notes = therapyNotes.filter((n) => !seen.has(n.kind + n.text) && seen.add(n.kind + n.text));
@@ -291,31 +396,46 @@ export function geneticRules(criteria) {
 // One short line the visitor's own site can check, such as
 //   NCT05926271 CYP2C19 in:normal,rapid,ultrarapid ex:poor,intermediate
 //   NCT07627971 GJB2 var-in:biallelic,pathogenic bars:a_gene_therapy_already_received
+//   NCT00000001 CYP2C19 allele-in:2,3
+//   NCT00000002 CYP2C19 unclear:phenotype
+// allele-in and allele-ex carry star alleles by number, with HLA's colons as dashes
+// (HLA-B*57:01 is 57-01). unclear says the study has a rule
+// about that gene that the reader could not read for certain, of the kinds named, so the
+// visitor's site answers cannot_tell for it rather than a guess.
 const slug = (s) => s.replace(/ /g, "_");
 
 export function prescreenCode(nctId, rules, therapyNotes = []) {
   const byGene = new Map();
   for (const r of rules) {
-    const g = byGene.get(r.gene) || { in: new Set(), ex: new Set(), varIn: new Set(), varEx: new Set(), exonIn: new Set(), exonEx: new Set() };
+    const g = byGene.get(r.gene) || { in: new Set(), ex: new Set(), alleleIn: new Set(), alleleEx: new Set(), varIn: new Set(), varEx: new Set(), exonIn: new Set(), exonEx: new Set(), unclear: new Set() };
+    byGene.set(r.gene, g);
+    if (r.section === "unclear") {
+      if (r.phenotypes.length || (r.alleles || []).length) g.unclear.add("phenotype");
+      if (r.variants.length || (r.needsReport && !r.phenotypes.length && !r.exons.length)) g.unclear.add("variant");
+      if (r.exons.length) g.unclear.add("exon");
+      continue;
+    }
     const inc = r.section === "inclusion";
     for (const p of r.phenotypes) g[inc ? "in" : "ex"].add(slug(p));
+    // Alleles beside a phenotype are its examples ("poor metabolizer (e.g., *2/*2)"), so
+    // they go into the code only where the rule names no phenotype.
+    if (!r.phenotypes.length) for (const a of r.alleles || []) g[inc ? "alleleIn" : "alleleEx"].add(a.replace("*", "").replace(/:/g, "-").toLowerCase());
     for (const v of r.variants) g[inc ? "varIn" : "varEx"].add(slug(v));
     for (const x of r.exons) g[inc ? "exonIn" : "exonEx"].add(x);
     // A gene the study asks for a lab report on, with no result named to compare.
-    if (r.needsReport && !r.phenotypes.length && !r.variants.length && !r.exons.length) {
+    if (r.needsReport && !r.phenotypes.length && !r.variants.length && !r.exons.length && !(r.alleles || []).length) {
       g[inc ? "varIn" : "varEx"].add("report_required");
     }
-    byGene.set(r.gene, g);
   }
+  const field = (name, set) => (set.size ? `${name}:${[...set].join(",")}` : "");
   const parts = [...byGene]
     .map(([gene, g]) => [
       gene,
-      g.in.size ? `in:${[...g.in].join(",")}` : "",
-      g.ex.size ? `ex:${[...g.ex].join(",")}` : "",
-      g.varIn.size ? `var-in:${[...g.varIn].join(",")}` : "",
-      g.varEx.size ? `var-ex:${[...g.varEx].join(",")}` : "",
-      g.exonIn.size ? `exon-in:${[...g.exonIn].join(",")}` : "",
-      g.exonEx.size ? `exon-ex:${[...g.exonEx].join(",")}` : "",
+      field("in", g.in), field("ex", g.ex),
+      field("allele-in", g.alleleIn), field("allele-ex", g.alleleEx),
+      field("var-in", g.varIn), field("var-ex", g.varEx),
+      field("exon-in", g.exonIn), field("exon-ex", g.exonEx),
+      field("unclear", g.unclear),
     ].filter(Boolean).join(" "))
     .filter((p) => p.includes(":"));
   const bars = [...new Set(therapyNotes.map((n) => slug(n.kind)))];
