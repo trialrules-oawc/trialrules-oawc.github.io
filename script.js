@@ -1,4 +1,4 @@
-// Site B: TrialNode — Live ClinicalTrials.gov v2 API + Strict Location Filter
+// Site B: TrialRules — Live ClinicalTrials.gov v2 API + Strict Location Filter
 import { isGeneOrCellTherapy, readStudy } from "./prescreen.js";
 
 export class App {
@@ -109,7 +109,7 @@ export class App {
               ? `0 recruiting studies found ${cleanLoc ? `in ${cleanLoc}` : "worldwide"} for ${[cleanGene, cleanCond].filter(Boolean).join(" + ")}.${cleanLoc ? " Try leaving the country blank to search worldwide." : ""}`
               : `Found ${studies.length} recruiting ${studies.length === 1 ? "study" : "studies"} with active sites in ${cleanLoc || "any country"}` +
                 `${studies.filter((t) => t.geneOrCellTherapy).length ? `, of which ${studies.filter((t) => t.geneOrCellTherapy).length} test a gene or cell therapy` : ""}.`,
-          howToJoin: "Contact the study team listed on each study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
+          howToJoin: "Contact the study team listed on each study's ClinicalTrials.gov page. TrialRules does not enroll anyone.",
         };
       } catch (err) {
         // The saved study is only shown for the search it actually matches, never for
@@ -118,19 +118,19 @@ export class App {
           t.gene.toUpperCase() === cleanGene.toUpperCase()
           && (!cleanLoc || t.city.toLowerCase().includes(cleanLoc.toLowerCase())));
         return {
-          source: "TrialNode saved copy (the live ClinicalTrials.gov search failed)",
+          source: "TrialRules saved copy (the live ClinicalTrials.gov search failed)",
           error: err.message,
           trials: saved,
           note: saved.length
             ? "Live search failed, so this is one saved study, checked 19 Dec 2026. It may have changed since."
             : "Live search failed and no saved study matches this search. Try again in a moment.",
-          howToJoin: "Contact the study team listed on the study's ClinicalTrials.gov page. TrialNode does not enroll anyone.",
+          howToJoin: "Contact the study team listed on the study's ClinicalTrials.gov page. TrialRules does not enroll anyone.",
         };
       }
     },
 
     // A study's own rules about gene results, read live from ClinicalTrials.gov. The
-    // only input is a public NCT ID; nothing about the visitor reaches TrialNode.
+    // only input is a public NCT ID; nothing about the visitor reaches TrialRules.
     async getPrescreenRules(nctId) {
       const id = String(nctId || "").toUpperCase().match(/NCT\d{8}/)?.[0];
       if (!id) return { ok: false, reason: "Give a study ID in the form NCT followed by 8 digits, such as NCT05926271." };
@@ -145,8 +145,8 @@ export class App {
         study = await res.json();
       } catch (err) {
         study = App.FALLBACK_ELIGIBILITY[id];
-        if (!study) return { ok: false, reason: `The live read of ${id} failed (${err.message}) and TrialNode has no saved copy of it. Try again in a moment.` };
-        source = "TrialNode saved copy of the study's gene rules (the live read failed; checked 19 Dec 2026)";
+        if (!study) return { ok: false, reason: `The live read of ${id} failed (${err.message}) and TrialRules has no saved copy of it. Try again in a moment.` };
+        source = "TrialRules saved copy of the study's gene rules (the live read failed; checked 19 Dec 2026)";
       }
       const r = readStudy(study);
       return {
@@ -155,7 +155,7 @@ export class App {
         ...r,
         note: [
           r.hasGeneticRule
-            ? "These are the study's own rules about gene results. Your own site can compare them with your result; TrialNode never sees it. This is a pre-screen: the study team decides who can join."
+            ? "These are the study's own rules about gene results. Your own site can compare them with your result; TrialRules never sees it. This is a pre-screen: the study team decides who can join."
             : "This study lists no rule about a gene result, so a gene result neither includes nor excludes you. Its other criteria are on the study page; the study team decides who can join.",
           r.hasVariantRule ? "It picks people by what a genetic report found, so the words on your report matter: which gene, whether a variant was called pathogenic, and whether one or both copies carry one." : "",
           r.therapyNotes.length ? "It also sets bars that decide entry before a gene result does. They are listed under therapyNotes, and only the study team can check them." : "",
@@ -168,7 +168,7 @@ export class App {
       const live = await App.page.searchLiveTrials("CYP2C19", "");
       return {
         version: App.page.version,
-        siteName: "TrialNode Live Clinical Matcher",
+        siteName: "TrialRules Live Clinical Matcher",
         siteUrl: App.SITE_URL,
         ...live,
       };

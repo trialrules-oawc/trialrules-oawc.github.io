@@ -1,4 +1,4 @@
-// TrialNode's search and what a calling site's agent gets. No network, no model:
+// TrialRules' search and what a calling site's agent gets. No network, no model:
 // fetch is replaced with a recorded ClinicalTrials.gov answer or a failure.
 // Run: node --test --test-force-exit tests/trialnode.test.mjs
 import assert from "node:assert/strict";

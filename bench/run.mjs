@@ -1,4 +1,4 @@
-// Measures TrialNode's gene-rule reader against real recruiting studies, in two sets.
+// Measures TrialRules' gene-rule reader against real recruiting studies, in two sets.
 //   bench/cases.json       every recruiting study whose criteria mention a metabolizer,
 //                          as ClinicalTrials.gov listed them on 20 Dec 2026.
 //   bench/rare-cases.json  ten recruiting rare-disease and gene-therapy studies, read on

@@ -1,5 +1,5 @@
 // Reads a study's own eligibility text from ClinicalTrials.gov and lists the rules about
-// gene results, so a visitor's own browser can compare them with their result. TrialNode
+// gene results, so a visitor's own browser can compare them with their result. TrialRules
 // never receives anything about the visitor: the only input is a public NCT ID.
 //
 // Two kinds of rule are read, because trials write them in two different ways.

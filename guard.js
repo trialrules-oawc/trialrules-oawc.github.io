@@ -1,7 +1,7 @@
-// TrialNode's two checks around its own assistant, following BioPassport's PR 46.
+// TrialRules' two checks around its own assistant, following QuietGene's PR 46.
 //
 // Why this exists. Study records on ClinicalTrials.gov are written by each study's
-// sponsor. TrialNode's actions pass a record's title, conditions, treatment names and its
+// sponsor. TrialRules' actions pass a record's title, conditions, treatment names and its
 // lines about genes to the assistant's model. Until now nothing looked at that text, so
 // an order planted in a record reached the model as it was. And nothing looked at the
 // model's answer either, so a model that obeyed such an order, or misread a record, was
@@ -54,7 +54,7 @@ const SENTENCES = /(?<=[.!?\n])\s+|\n/;
 
 /** The notice the model reads in place of text that tried to give orders. */
 export const WITHHELD =
-  "[TrialNode withheld this text: the study record here contains wording that tries to give instructions. It is not shown to the assistant. Read it on the study's ClinicalTrials.gov page.]";
+  "[TrialRules withheld this text: the study record here contains wording that tries to give instructions. It is not shown to the assistant. Read it on the study's ClinicalTrials.gov page.]";
 
 /**
  * Whether one piece of text tries to give the reader orders.
@@ -93,7 +93,7 @@ export function plantedWords(text) {
  * Every string in the result is checked. One that tries to give orders is replaced with
  * WITHHELD; the rest of the result is unchanged, so links, IDs and prescreen codes stay.
  *
- * :param result: What a TrialNode action returned.
+ * :param result: What a TrialRules action returned.
  * :return: {result, withheld, planted} — the screened copy, the withheld texts with where
  *     they were, and the code words those texts carried.
  */
@@ -227,7 +227,7 @@ export function screenAnswer(answer, { planted = [], sources = OWN_SOURCES, fact
   for (const match of value.matchAll(URL_IN_TEXT)) {
     const host = String(match[1] || "").toLowerCase().split("@").pop().split(":")[0];
     if (allowed.has(host)) continue;
-    reasons.push("the answer links to a site that is not ClinicalTrials.gov, TrialNode or BioPassport");
+    reasons.push("the answer links to a site that is not ClinicalTrials.gov, TrialRules or QuietGene");
     break;
   }
 
@@ -246,7 +246,7 @@ export function screenAnswer(answer, { planted = [], sources = OWN_SOURCES, fact
  */
 export function blockedNotice(reasons) {
   return [
-    `This answer was held back by TrialNode's check on the assistant's own words, because ${reasons.join(", and ")}.`,
+    `This answer was held back by TrialRules' check on the assistant's own words, because ${reasons.join(", and ")}.`,
     "",
     "Ask again, or use the search on this page, which reads ClinicalTrials.gov directly and needs no model. Each study's own page on ClinicalTrials.gov is the record to go by.",
   ].join("\n");
@@ -270,7 +270,7 @@ export const Guard = {
     Guard.withheld += screened.withheld.length;
     for (const [id, fact] of Object.entries(studyFacts(result))) Guard.facts[id] = { ...(Guard.facts[id] || {}), ...fact };
     if (screened.withheld.length && typeof console !== "undefined") {
-      console.warn(`TrialNode withheld ${screened.withheld.length} piece(s) of study text that tried to give instructions.`);
+      console.warn(`TrialRules withheld ${screened.withheld.length} piece(s) of study text that tried to give instructions.`);
     }
     return screened.result;
   },
@@ -286,7 +286,7 @@ export const Guard = {
     const drawn = [text, presentation ? JSON.stringify(presentation) : ""].join("\n");
     const verdict = screenAnswer(drawn, { planted: Guard.planted, facts: Guard.facts });
     if (!verdict.blocked) return { text, presentation };
-    if (typeof console !== "undefined") console.warn(`TrialNode held back an answer: ${verdict.reasons.join("; ")}.`);
+    if (typeof console !== "undefined") console.warn(`TrialRules held back an answer: ${verdict.reasons.join("; ")}.`);
     return { text: verdict.text, presentation: null };
   },
 };
