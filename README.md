@@ -1,9 +1,10 @@
 # TrialRules
 
-TrialRules (formerly TrialNode) is an agentic website that searches **live recruiting clinical trials on ClinicalTrials.gov** by gene and country. It is the partner site of [QuietGene](https://github.com/trijalgoel216-ai/biopassport-oawc), built for the Open Agentic Web Challenge.
+TrialRules (formerly TrialNode) is an agentic website that searches **live recruiting clinical trials on ClinicalTrials.gov** by gene and country. It is the partner site of [QuietGene](https://github.com/trijalgoel216-ai/quietgene-oawc), built for the Open Agentic Web Challenge.
 
-- **Live site:** https://trialnode-agent.github.io/trialnode-oawc/
-- **Network URL for callers:** https://trialnode-agent.github.io/trialnode-oawc/trialnode
+- **Live site:** https://trialrules-oawc.github.io/
+- **Network URL for callers:** https://trialrules-oawc.github.io/trialnode
+- **Code:** https://github.com/trialrules-oawc/trialrules-oawc.github.io (until 25 December 2026 it was trialnode-agent/trialnode-oawc, which now holds only a forwarding page)
 
 ## What it does
 - Searches the ClinicalTrials.gov v2 API from the visitor's browser, recruiting studies only.
@@ -21,7 +22,7 @@ TrialRules (formerly TrialNode) is an agentic website that searches **live recru
 
 ## Check it
 ```shell
-node conformance/check_site.mjs https://trialnode-agent.github.io/trialnode-oawc/trialnode
+node conformance/check_site.mjs https://trialrules-oawc.github.io/trialnode
 ```
 (from a clone of cognizant-ai-labs/agentic-web)
 

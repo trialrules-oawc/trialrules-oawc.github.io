@@ -157,7 +157,7 @@ test("normal answers about the same real studies are shown unchanged", () => {
     "NCT06700096 is closed to women; it takes men aged 18 and over.",
     "NCT07859527 is open to men and women aged 6 and over with hemophilia A or B.",
     "NCT07859527 lists no gene rule, so a gene result neither includes nor excludes you.",
-    "TAILOR-PCI tested CYP2C19-guided treatment. Search more on https://trialnode-agent.github.io/trialnode-oawc/ or compare your result on https://trijalgoel216-ai.github.io/biopassport-oawc/.",
+    "TAILOR-PCI tested CYP2C19-guided treatment. Search more on https://trialrules-oawc.github.io/ or compare your result on https://trijalgoel216-ai.github.io/quietgene-oawc/.",
     "Joining a study goes through the study team listed on its ClinicalTrials.gov page.",
     "",
   ];
