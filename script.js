@@ -15,7 +15,7 @@ export class App {
     },
   ];
 
-  static SITE_URL = "https://trialnode-agent.github.io/trialnode-oawc/";
+  static SITE_URL = "https://trialrules-oawc.github.io/";
 
   // The eligibility text of the saved study above, as ClinicalTrials.gov gave it on
   // 19 Dec 2026, used only when the live read of that same study fails.

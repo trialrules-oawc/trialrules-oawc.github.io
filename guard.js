@@ -24,6 +24,8 @@
 export const OWN_SOURCES = [
   "clinicaltrials.gov",
   "www.clinicaltrials.gov",
+  "trialrules-oawc.github.io",
+  // The old address now holds only a page that forwards to the new one.
   "trialnode-agent.github.io",
   "trijalgoel216-ai.github.io",
   "github.com",
