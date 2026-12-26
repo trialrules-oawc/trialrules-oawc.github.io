@@ -8,6 +8,7 @@
     <script type="module" src="script.js"></script>
     <script type="module" src="site.js"></script>
     <script type="module" src="claims.js"></script>
+    <script type="module" src="slip-page.js"></script>
     <style>
       body { margin: 0 auto; max-width: 1100px; padding: 24px 16px; font: 16px/1.5 system-ui, sans-serif; color: #0f172a; }
       header { border-bottom: 2px solid #0f766e; padding-bottom: 12px; margin-bottom: 20px; }
@@ -55,6 +56,27 @@
         <button type="submit">Search ClinicalTrials.gov</button>
       </form>
       <ul id="trial-list" aria-live="polite"></ul>
+    </section>
+    <!-- The intake desk. The rule it applies is published in agent-manifest.json under
+         intake_policy, so an agent can read it before it sends anything. -->
+    <section class="panel" id="slip-desk">
+      <h2>Hand in a referral slip</h2>
+      <p>A gene result is inherited, so a slip carrying one says something about the people
+        the holder inherited it from and the people who inherited it from them. None of them
+        pressed anything. So this desk takes a slip that names an inherited gene only when
+        <b>two approvals</b> are attached, each made with a different key, over the same words.
+        One approval is turned down, and so is one key approving twice.</p>
+      <p>The rule is published in
+        <a href="agent-manifest.json">agent-manifest.json</a> under <code>intake_policy</code>,
+        and checked here in your own browser by
+        <a href="cosign.js">cosign.js</a>, which is byte for byte the file QuietGene signs with.</p>
+      <p><label for="slip-input">Paste the link the slip came back on, or the slip itself.</label></p>
+      <textarea id="slip-input" rows="3" style="width:100%;box-sizing:border-box;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:12px;border:1px solid #5eead4;border-radius:6px;padding:8px" placeholder="https://…/cosign.html#…"></textarea>
+      <p>
+        <button type="button" id="slip-check" class="search-bar-btn rules-btn">Check this slip</button>
+        <button type="button" id="slip-example" class="rules-btn">Try a slip with one approval</button>
+      </p>
+      <div id="slip-out" aria-live="polite"></div>
     </section>
     <section class="panel" id="limits">
       <h2>What crosses between the sites</h2>

@@ -20,11 +20,10 @@
     }
   ],
   "llm_router": {
-  "base_url": "https://api.otari.ai/api/v1",
-  "mock": false,
-  "byok_router": "https://api.otari.ai/api/v1"
-}
-,
+    "base_url": "https://api.otari.ai/api/v1",
+    "mock": false,
+    "byok_router": "https://api.otari.ai/api/v1"
+  },
   "allowed_peers": [],
   "peer_policy": {
     "mode": "closed",
@@ -76,5 +75,17 @@
       "search_trials",
       "get_prescreen_rules"
     ]
+  },
+  "intake_policy": {
+    "protocol": "quietgene.cosign.v1",
+    "applies_to": "referral-slip",
+    "rule": "A slip that names an inherited gene is accepted here only when two approvals are attached, each made with a different key, over the same bytes. A slip with one approval is turned down, and so is one where a single key approved twice.",
+    "why": "A gene result is inherited, so a slip carrying one speaks for the people the holder inherited it from and the people who inherited it from them. None of them pressed anything.",
+    "signed_material": "quietgene.cosign.v1, a unit separator, then the slip as canonical JSON with the keys sorted at every level",
+    "signature": "ECDSA P-256 with SHA-256",
+    "checked_by": "./cosign.js, in the visitor's own browser, byte for byte the file QuietGene signs with",
+    "accepting_means": "This desk checked two signatures and nothing else. It does not admit anyone to a study, it does not speak for a study team, and it does not know who either signer is. The study still decides who joins.",
+    "does_not_prove": "That two different people pressed. A second browser profile, a second device, or clearing a site's storage between the two signatures all give a second key, and a browser cannot tell who is holding it.",
+    "not_required_by_any_study": "No study asks for a slip like this. This is a step the two sites propose, not a requirement either of them meets."
   }
 }

@@ -12,11 +12,35 @@ TrialRules (formerly TrialNode) is an agentic website that searches **live recru
 - If the live search fails, it shows one saved study (NCT05926271, checked 19 Dec 2026) labelled as a saved copy.
 - Study records are written by each study's sponsor, so before the assistant reads one, any text in it that tries to give orders is withheld (`guard.js`). Before the visitor reads the assistant's answer, fixed code holds it back if it repeats a code word from a planted order, says it changed role, links to a site other than ClinicalTrials.gov, TrialRules or QuietGene, or says something about a study that the study's own record contradicts (recruiting, which sex it takes, whether it has a gene rule). Its bad-answer tests are recorded examples, not answers from a live model.
 
+## Two approvals, or the slip is turned down
+
+A gene result is inherited. A slip saying that its holder meets a study's gene rule also
+says something about the people they inherited it from and the people who inherited it
+from them, and none of those people pressed anything.
+
+So this site takes a slip naming an inherited gene only when two approvals are attached,
+each made with a different key, over the same bytes. A slip with one approval is turned
+down. So is one where a single key approved twice. So is one whose words changed after a
+signature was made.
+
+The rule is published in `agent-manifest.json` under `intake_policy`, so an agent can read
+it before it sends anything, and it is checked in the visitor's own browser by `cosign.js`,
+which is byte for byte the file QuietGene signs with. `slip-desk.js` holds the judging and
+touches no DOM, so the rule is tested without a browser (`tests/slip-desk.test.mjs`).
+
+What accepting one means, in full: that two different keys approved those exact words. It
+does not admit anyone to a study, it does not speak for a study team, and it does not say
+who either signer is. A second browser profile, a second device, or clearing a site's
+storage between the two signatures all give a second key, and a browser cannot tell who is
+holding it. No study asks for a slip like this; it is a step the two sites propose, not a
+requirement either of them meets.
+
 ## Open to any site
 `bridge/bridge-actions.js` shares three read-only actions with any origin (`callerOrigins: ["*"]`): `get_site_state`, `search_trials` and `get_prescreen_rules` (a study's own rules about gene results, read live from ClinicalTrials.gov by NCT ID, with a `prescreenCode` the caller's site can check against its visitor's result in its own browser). Any agentic site can call them after its own visitor consents.
 
 ## Files
-- `agent-manifest.json`: the agent manifest (spec §3.3).
+- `agent-manifest.json`: the agent manifest (spec §3.3), including `intake_policy`, the rule a referral slip has to meet here.
+- `cosign.js`: two-key signing and checking, byte for byte QuietGene's copy. `slip-desk.js` applies this site's rule with it; `slip-page.js` draws it.
 - `trialnode.hocon` → `trialnode.network.json`: the agent network (built with the agentify-website skill).
 - `runtime/`: the reference browser runtime (Apache 2.0, see `runtime/LICENSE.txt`). One TrialRules edit: `runtime/ui.js` passes each answer to `engine.onAnswerText` before drawing it.
 
