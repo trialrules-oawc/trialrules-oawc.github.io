@@ -37,7 +37,10 @@ test("a slip with one approval is turned down, and the reason names the people i
   const verdict = await judge(await signedBy(await newKeys()), subtle);
   assert.equal(verdict.accepted, false);
   assert.match(verdict.headline, /speaks for more than one person/);
-  assert.match(verdict.reason, /they inherited it too/);
+  // The wording changed on the QuietGene side after a walk found that "they" had not
+  // been introduced: the reason now names who shares the result before saying anything
+  // about them. Both sites read the same file, so this follows it.
+  assert.match(verdict.reason, /your parents, your brothers and sisters and your children/);
   assert.match(verdict.reason, /two approvals from two different keys/);
 });
 
