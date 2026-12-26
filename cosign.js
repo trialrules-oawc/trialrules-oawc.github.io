@@ -87,24 +87,24 @@ export function sameKey(a, b) {
 // the visitor reads cannot drift apart.
 const INHERITED = {
   CYP2C19: {
-    shares: "your parents, your brothers and sisters, and your children",
-    because: "You inherited CYP2C19 and they inherited it too, so a result for you is partly a result for them.",
+    shares: "any one of them, not all of them",
+    because: "You inherited CYP2C19 from your parents, and your parents, your brothers and sisters and your children carry much of the same CYP2C19, so a result about yours is partly a result about theirs.",
   },
   CYP2D6: {
-    shares: "your parents, your brothers and sisters, and your children",
-    because: "You inherited CYP2D6 and they inherited it too, so a result for you is partly a result for them.",
+    shares: "any one of them, not all of them",
+    because: "You inherited CYP2D6 from your parents, and your parents, your brothers and sisters and your children carry much of the same CYP2D6, so a result about yours is partly a result about theirs.",
   },
   DPYD: {
-    shares: "your parents, your brothers and sisters, and your children",
-    because: "You inherited DPYD and they inherited it too, so a result for you is partly a result for them.",
+    shares: "any one of them, not all of them",
+    because: "You inherited DPYD from your parents, and your parents, your brothers and sisters and your children carry much of the same DPYD, so a result about yours is partly a result about theirs.",
   },
   TPMT: {
-    shares: "your parents, your brothers and sisters, and your children",
-    because: "You inherited TPMT and they inherited it too, so a result for you is partly a result for them.",
+    shares: "any one of them, not all of them",
+    because: "You inherited TPMT from your parents, and your parents, your brothers and sisters and your children carry much of the same TPMT, so a result about yours is partly a result about theirs.",
   },
   HLA_B: {
-    shares: "your parents, your brothers and sisters, and your children",
-    because: "You inherited HLA-B and they inherited it too, so a result for you is partly a result for them.",
+    shares: "any one of them, not all of them",
+    because: "You inherited HLA-B from your parents, and your parents, your brothers and sisters and your children carry much of the same HLA-B, so a result about yours is partly a result about theirs.",
   },
 };
 
