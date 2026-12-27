@@ -106,7 +106,29 @@ const INHERITED = {
     shares: "any one of them, not all of them",
     because: "You inherited HLA-B from your parents, and your parents, your brothers and sisters and your children carry much of the same HLA-B, so a result about yours is partly a result about theirs.",
   },
+  // DMD sits on the X chromosome, so the people it speaks for are not the same list.
+  DMD: {
+    shares: "any one of them, not all of them",
+    because: "DMD sits on the X chromosome, so a change in it is usually passed down the mother's side, and your mother, your brothers and sisters and your children may carry the same change, so a result about yours is partly a result about theirs.",
+  },
 };
+
+/**
+ * The words for a gene the table does not name.
+ *
+ * The table used to be the whole rule, and a gene missing from it meant one approval was
+ * enough. That is backwards. Walking the live site found the demo's one working slip, for
+ * DMD, saying "this slip carries no inherited result, so it speaks for you alone": the
+ * two-signature rule switched itself off on the only path that reached a slip. A result
+ * read from the DNA a person was born with is inherited, whatever gene it names, so that
+ * is the default now and the table only holds the genes whose wording differs.
+ */
+function inheritedByDefault(gene) {
+  return {
+    shares: "any one of them, not all of them",
+    because: `You inherited ${gene} from your parents, and your parents, your brothers and sisters and your children carry much of the same ${gene}, so a result about yours is partly a result about theirs.`,
+  };
+}
 
 /** The gene name as the policy table spells it: HLA-B and HLA_B are one gene. */
 function geneKey(gene) {
@@ -120,14 +142,24 @@ function geneKey(gene) {
  *     the second person, so the page can put it to the visitor without rewording it.
  */
 export function approvalsNeeded(request) {
-  const found = INHERITED[geneKey(request?.gene)];
-  if (!found) {
+  const gene = String(request?.gene || "").trim();
+  if (!gene) {
     return {
       needsTwo: false,
       shares: "",
-      because: "This request carries no inherited result, so it speaks for you alone.",
+      because: "This request names no gene result, so it speaks for you alone.",
     };
   }
+  // A result read from a tumour sample is not the DNA anyone was born with, so it speaks
+  // for one person. Nothing else gets out of the second approval.
+  if (String(request?.resultSource || "").toLowerCase() === "somatic") {
+    return {
+      needsTwo: false,
+      shares: "",
+      because: "This result came from a tumour sample rather than from the DNA you were born with, so it is not inherited and speaks for you alone.",
+    };
+  }
+  const found = INHERITED[geneKey(gene)] || inheritedByDefault(gene);
   return { needsTwo: true, shares: found.shares, because: found.because };
 }
 
